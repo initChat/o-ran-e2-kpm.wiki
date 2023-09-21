@@ -1,0 +1,358 @@
+# Welcome to the O-RAN-E2 wiki!
+### follow this link
+main: https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html
+
+## Installation
+- PC with Ubuntu 22.04.1 LTS
+- [srsRAN UE](https://github.com/srsran/srsRAN_4G) (srsRAN 4G 23.04 or later)
+- [ZeroMQ](https://zeromq.org/)
+- [FlexRIC](https://gitlab.eurecom.fr/mosaic5g/flexric)
+- [Open5GS 5G Core](https://open5gs.org/)
+- Wireshark (Version 4.0.7 or later)
+
+## FlexRIC
+### Install Swig
+
+follow this link: https://swig.org/svn.html
+```
+$ git clone https://github.com/swig/swig.git
+$ cd swig
+$ ./autogen.sh
+$ ./configure --prefix=/usr/
+$ make
+$ make install (if not work use sudo make install)
+```
+if you cannot **_make_** 
+- maybe your folder contain 'spacebar' in the name
+- or need to install autoconf, automake, aclocal
+
+### Installl dependencies
+`$ sudo apt install libsctp-dev python3.8 cmake-curses-gui libpcre2-dev python3-dev`
+
+### Install FlexRIC 
+clone the branch 'e2ap-v2', and download the patch from the [main link](https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html)
+
+```
+$ git clone https://gitlab.eurecom.fr/mosaic5g/flexric.git
+$ cd flexric
+$ git checkout e2ap-v2
+$ git apply -v ./flexric.patch
+$ mkdir build
+$ cd build
+$ cmake ../
+$ make
+$ make install
+```
+note
+- if your `flexric.patch` still shown in `git status`, don't worry, just apply it
+- successful result look ([like this](https://github.com/pchat-imm/O-RAN-E2/assets/40858099/7b289958-38c7-45b2-aab5-ffe028d56d16))
+- if your **_make_** not successful ([like this](https://github.com/pchat-imm/O-RAN-E2/assets/40858099/477cca85-d84f-4758-9b31-1ca518f84e7f))
+
+#### change gcc and g++ version to 10
+follow this link: https://linuxconfig.org/how-to-switch-between-multiple-gcc-and-g-compiler-versions-on-ubuntu-22-04-lts-jammy-jellyfish
+
+Install GCC and G++ compiler
+```
+$ sudo apt update
+$ sudo apt install build-essential
+$ sudo apt -y install gcc-10 g++-10
+```
+Update alternative, then compile the version 10, and check if the version selected correctly
+```
+$ sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-10 10
+$ sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-10 10
+$ sudo update-alternatives --config gcc
+$ sudo update-alternatives --config g++
+$ gcc --version
+$ g++ --version
+```
+
+### ZeroMQ
+not install from source (https://github.com/zeromq/libzmq/issues/4390) <br />
+but install from package: `$ sudo apt-get install libzmq3-dev`
+
+### srsRAN_Project
+from this link: https://github.com/srsran/srsRAN_Project/issues/158
+
+install dependencies as we cannot install zeromq from source, then install srsRAN_Project, and finish make result look like ([finish](https://github.com/pchat-imm/O-RAN-E2/assets/40858099/3bc09335-e3eb-4ba6-ab21-46268ef55f8a))
+```
+$ sudo apt install cmake make pkg-config libfftw3-dev libmbedtls-dev libsctp-dev libyaml-cpp-dev libgtest-dev
+
+
+$ git clone https://github.com/srsran/srsRAN_Project.git
+$ cd srsRAN_Project
+$ mkdir build
+$ cd build
+$ cmake ../ -DENABLE_EXPORT=ON -DENABLE_ZEROMQ=ON -DAUTO_DETECT_ISA=OFF
+$ make -j`nproc`
+```
+
+also during cmake it show zeromq disable by default 
+```
+-- Checking for module 'ZeroMQ'
+--   No package 'ZeroMQ' found
+-- Found libZEROMQ: /usr/include, /usr/lib/x86_64-linux-gnu/libzmq.so
+```
+
+### srsRAN_4G
+install dependencies from this link: https://docs.srsran.com/projects/4g/en/latest/general/source/1_installation.html 
+```
+sudo apt-get install build-essential cmake libfftw3-dev libmbedtls-dev libboost-program-options-dev libconfig++-dev libsctp-dev
+```
+make the czmq again
+```
+git clone https://github.com/zeromq/czmq.git
+cd czmq
+./autogen.sh
+./configure
+make
+sudo make install
+sudo ldconfig
+```
+
+then install srsRAN_4G through zeroMQ, from this link: https://docs.srsran.com/projects/4g/en/latest/app_notes/source/zeromq/source/index.html
+```
+git clone https://github.com/srsRAN/srsRAN_4G.git
+cd srsRAN_4G
+mkdir build
+cd build
+cmake ../
+make
+```
+during cmake, it should show that zeromq should disable by default 
+```
+-- Checking for module 'ZeroMQ'
+--   No package 'ZeroMQ' found
+-- Found libZEROMQ: /usr/include, /usr/lib/x86_64-linux-gnu/libzmq.so
+```
+
+in case zeromq link like below, you need to make the czmq again, before delete and install srsRAN_4G again to link zeromq with them
+```
+FINDING ZEROMQ.
+-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.74.0/BoostConfig.cmake (found suitable version "1.74.0", minimum required is "1.35") found components: program_options
+```
+
+### Config gNB and UE
+the gNB change is
+
+Enable E2 agents in all DUs and enable E2SM_KPM service module:
+```
+e2:
+  enable_du_e2: true                # Enable DU E2 agent (one for each DU instance)
+  e2sm_kpm_enabled: true            # Enable KPM service module
+```
+Enable E2AP packet captures and set the name of the output pcap file:
+```
+pcap:
+  e2ap_enable: true                 # Set to true to enable E2AP PCAPs.
+  e2ap_filename: /tmp/gnb_e2ap.pcap # Path where the E2AP PCAP is stored.
+```
+## Running the network
+in the following order
+1. open5GS
+2. NearRT-RIC
+3. gNB
+4. UE
+5. start IP traffic (e.g. ping)
+6. xApp
+from the list, we will open 6 terminal window for each of them
+
+### open5GS core
+from srsRAN_Project/docker
+```
+cd ./srsRAN_Project/docker
+docker-compose up --build 5gc (i permission denied insisted, run this line in 'sudo')
+```
+from this issue: https://github.com/srsran/srsRAN_Project/issues/198, we need to comment line 79 `COPY subscriver_db.cs[v] .` in the srsRAN_Project/docker/open5gs/Dockerfile. and the issue will be solved
+
+### NearRT-RIC
+Start example NearRT-RIC provided in FlexRIC framework:
+```
+./flexric/build/examples/ric/nearRT-RIC
+```
+```
+oem@oem-ThinkPad-L14-Gen-2:~/work/flexric/build/examples/ric$ ./nearRT-RIC
+Setting the config -c file to /usr/local/etc/flexric/flexric.conf
+Setting path -p for the shared libraries to /usr/local/lib/flexric/
+[NEAR-RIC]: nearRT-RIC IP Address = 127.0.0.1, PORT = 36421
+[NEAR-RIC]: Initializing 
+[NEAR-RIC]: Loading SM ID = 144 with def = PDCP_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 142 with def = MAC_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 147 with def = ORAN-E2SM-KPM 
+[NEAR-RIC]: Loading SM ID = 146 with def = TC_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 148 with def = GTP_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 145 with def = SLICE_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 143 with def = RLC_STATS_V0 
+[iApp]: Initializing ... 
+[iApp]: nearRT-RIC IP Address = 127.0.0.1, PORT = 36422
+fd created with 6 
+```
+
+### gNB
+- download config file (gNB.conf): https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html <br />
+- put the file in folder `./srsRAN_Project/build/apps/gnb`
+- run command `sudo ./gnb -c gnb_zmq.yaml`
+```
+oem@oem-ThinkPad-L14-Gen-2:~/work/srsRAN_Project/build/apps/gnb$ sudo ./gnb -c gnb_zmq.yaml
+Lower PHY in executor blocking mode.
+
+--== srsRAN gNB (commit 1afd7240f) ==--
+
+Connecting to AMF on 10.53.1.2:38412
+srsLog error - Unable to create log file "/tmp/gnb.log": Permission denied
+Available radio types: zmq.
+Connecting to NearRT-RIC on 127.0.0.1:36421
+Cell pci=1, bw=10 MHz, dl_arfcn=368500 (n3), dl_freq=1842.5 MHz, dl_ssb_arfcn=368410, ul_freq=1747.5 MHz
+
+==== gNodeB started ===
+```
+The Connecting to AMF on `10.53.1.2:38412` message indicates that gNB initiated a connection to the core. While, the Connecting to NearRT-RIC on `127.0.0.1:36421` message indicates that gNB initiated a connection to the NearRT-RIC.
+
+If the connection attempt is successful, the following (or similar) will be displayed on the NearRT-RIC console:
+```
+Received message with id = 411, port = 24260 
+[E2AP] Received SETUP-REQUEST from PLMN   1. 1 Node ID 411 RAN type ngran_gNB
+[NEAR-RIC]: Accepting RAN function ID 147 with def = `0ORAN-E2SM-KPM 
+[NEAR-RIC]: Accepting interfaceType 0
+```
+
+and on open5gs screen show
+```
+open5gs_5gc | 09/15 06:24:40.598: [amf] INFO: gNB-N2 accepted[10.53.1.1]:52906 in ng-path module (../src/amf/ngap-sctp.c:113)
+open5gs_5gc | 09/15 06:24:40.598: [amf] INFO: gNB-N2 accepted[10.53.1.1] in master_sm module (../src/amf/amf-sm.c:706)
+open5gs_5gc | 09/15 06:24:40.598: [amf] INFO: [Added] Number of gNBs is now 1 (../src/amf/context.c:1034)
+open5gs_5gc | 09/15 06:24:40.598: [amf] INFO: gNB-N2[10.53.1.1] max_num_of_ostreams : 30 (../src/amf/amf-sm.c:745)
+```
+- in case socket is in used like below, kill it with 
+```
+Connecting to AMF on 10.53.1.2:38412
+Failed to bind UDP socket to 10.53.1.1:2152. Address already in use
+Available radio types: zmq.
+srsGNB ERROR: Unable to create radio session.
+Aborted
+```
+
+### srsUE
+- download config file (ue.conf): https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html <br />
+- put the file in folder `./srsRAN_4G/build/srsue/src`
+- run command `sudo ./srsue ./ue_zmq.conf`
+```
+oem@oem-ThinkPad-L14-Gen-2:~/work/srsRAN_4G/build/srsue/src$ sudo ./srsue ./ue_zmq.conf 
+[sudo] password for oem: 
+Active RF plugins: libsrsran_rf_zmq.so
+Inactive RF plugins: 
+Reading configuration file ./ue_zmq.conf...
+
+Built in Release mode using commit fa56836b1 on branch master.
+
+Opening 1 channels in RF device=zmq with args=tx_port=tcp://127.0.0.1:2001,rx_port=tcp://127.0.0.1:2000,base_srate=11.52e6
+Supported RF device list: zmq file
+CHx base_srate=11.52e6
+Current sample rate is 1.92 MHz with a base rate of 11.52 MHz (x6 decimation)
+CH0 rx_port=tcp://127.0.0.1:2000
+CH0 tx_port=tcp://127.0.0.1:2001
+Current sample rate is 11.52 MHz with a base rate of 11.52 MHz (x1 decimation)
+Current sample rate is 11.52 MHz with a base rate of 11.52 MHz (x1 decimation)
+Waiting PHY to initialize ... done!
+Attaching UE...
+Random Access Transmission: prach_occasion=0, preamble_index=0, ra-rnti=0x39, tti=1614
+Random Access Complete.     c-rnti=0x4601, ta=0
+RRC Connected
+PDU Session Establishment successful. IP: 10.45.1.2
+RRC NR reconfiguration successful.
+```
+It is clear that the connection has been made successfully once the UE has been assigned an IP, this is seen in `PDU Session Establishment successful. IP: 10.45.1.2`. The NR connection is then confirmed with the `RRC NR reconfiguration successful`. message.
+
+if PDU session not create could be from incomplete make/make install. So need to repeat the installation
+
+### Test IP Traffic with Ping
+we add ue1 from link: https://docs.srsran.com/projects/project/en/latest/tutorials/source/srsUE/source/index.html#srsue-appnote at section 
+- add ue1 `sudo ip netns add ue1`
+- check ue `sudo ip netns list`
+
+then we test ping
+- open another terminal to `./srsRAN_4G/build/srsue/src`
+- test ping `sudo ip netns exec ue1 ping -i 0.1 10.45.1.1`
+```
+oem@oem-ThinkPad-L14-Gen-2:~/work/srsRAN_4G/build/srsue/src$ sudo ip netns exec ue1 ping -i 0.1 10.45.1.1
+[sudo] password for oem: 
+PING 10.45.1.1 (10.45.1.1) 56(84) bytes of data.
+64 bytes from 10.45.1.1: icmp_seq=1 ttl=64 time=30.8 ms
+64 bytes from 10.45.1.1: icmp_seq=2 ttl=64 time=55.6 ms
+64 bytes from 10.45.1.1: icmp_seq=3 ttl=64 time=38.6 ms
+64 bytes from 10.45.1.1: icmp_seq=4 ttl=64 time=21.7 ms
+64 bytes from 10.45.1.1: icmp_seq=5 ttl=64 time=45.3 ms
+```
+and on UE screen show
+```
+sudo ip netns exec ue1 ping -i 0.1 10.45.1.1
+```
+### xApp
+- go to `./flexric/build/example/xApp/c/monitor`
+- command `./xapp_kpm_moni`
+```
+oem@oem-ThinkPad-L14-Gen-2:~/work/flexric/build/examples/xApp/c/monitor$ ./xapp_kpm_moni
+Setting the config -c file to /usr/local/etc/flexric/flexric.conf
+Setting path -p for the shared libraries to /usr/local/lib/flexric/
+[xAapp]: Initializing ... 
+[xApp]: nearRT-RIC IP Address = 127.0.0.1, PORT = 36422
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libpdcp_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libmac_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libkpm_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libtc_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libgtp_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libslice_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/librlc_sm.so 
+[NEAR-RIC]: Loading SM ID = 144 with def = PDCP_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 142 with def = MAC_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 147 with def = ORAN-E2SM-KPM 
+[NEAR-RIC]: Loading SM ID = 146 with def = TC_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 148 with def = GTP_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 145 with def = SLICE_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 143 with def = RLC_STATS_V0 
+Filename = /tmp/xapp_db_1694764595397918 
+ [xApp]: E42 SETUP-REQUEST sent
+adding event fd = 8 ev-> 4 
+[xApp]: E42 SETUP-RESPONSE received
+[xApp]: xApp ID = 7 
+Registered E2 Nodes = 1 
+Pending event size before remove = 1 
+Connected E2 nodes = 1
+Registered node 0 ran func id = 147 
+ Generated of req_id = 1 
+[xApp]: RIC SUBSCRIPTION REQUEST sent
+adding event fd = 8 ev-> 5 
+[xApp]: SUBSCRIPTION RESPONSE received
+Pending event size before remove = 1 
+[xApp]: Successfully SUBSCRIBED to ran function = 147 
+Received RIC Indication:
+---Metric: RSRP: Value: 0
+Received RIC Indication:
+---Metric: RSRP: Value: 0
+Received RIC Indication:
+---Metric: RSRP: Value: 0
+Received RIC Indication:
+---Metric: RSRP: Value: 0
+Received RIC Indication:
+---Metric: RSRP: Value: 0
+Received RIC Indication:
+---Metric: RSRP: Value: 0
+Received RIC Indication:
+---Metric: RSRP: Value: 0
+Received RIC Indication:
+---Metric: RSRP: Value: 0
+Received RIC Indication:
+---Metric: RSRP: Value: 0
+Remove handle number = 1 
+E42 RIC_SUBSCRIPTION_DELETE_REQUEST  sdr->ric_id.ran_func_id 147  sdr->ric_id.ric_req_id 1 
+[xApp]: E42 SUBSCRIPTION-DELETE sent 
+adding event fd = 8 ev-> 7 
+Received RIC Indication:
+---Metric: RSRP: Value: 0
+[xApp]: E42 SUBSCRIPTION DELETE RESPONSE received
+Pending event size before remove = 1 
+[xApp]: Successfully received SUBSCRIPTION-DELETE-RESPONSE 
+Closing the agent socket: Socket operation on non-socket 
+[xApp]: Sucessfully stopped 
+Test xApp run SUCCESSFULLY
+```
