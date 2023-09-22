@@ -265,12 +265,12 @@ It is clear that the connection has been made successfully once the UE has been 
 
 if PDU session not create could be from incomplete make/make install. So need to repeat the installation
 
-### Test IP Traffic with Ping
+### Test IP Traffic with Ping. The ping test will run alongside with the next test (xApp). Wihtout ping running, RSRP metrics receive from xapp_kpm_moni will result as RSRP = 0.
 we add ue1 from link: https://docs.srsran.com/projects/project/en/latest/tutorials/source/srsUE/source/index.html#srsue-appnote at section 
 - add ue1 `sudo ip netns add ue1`
 - check ue `sudo ip netns list`
 
-then we test ping
+then we test ping. 
 - open another terminal to `./srsRAN_4G/build/srsue/src`
 - test ping `sudo ip netns exec ue1 ping -i 0.1 10.45.1.1`
 ```
@@ -355,4 +355,44 @@ Pending event size before remove = 1
 Closing the agent socket: Socket operation on non-socket 
 [xApp]: Sucessfully stopped 
 Test xApp run SUCCESSFULLY
+```
+
+The result above has no ping running. With ping running RSRP = 65. Note that the result won't be change because we run in ZeroMQ.
+
+from: https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html
+```
+[xApp]: RIC SUBSCRIPTION REQUEST sent
+adding event fd = 8 ev-> 5
+[xApp]: SUBSCRIPTION RESPONSE received
+Pending event size before remove = 1
+[xApp]: Successfully SUBSCRIBED to ran function = 147
+Received RIC Indication:
+---Metric: RSRP: Value: 65
+Received RIC Indication:
+---Metric: RSRP: Value: 65
+Received RIC Indication:
+---Metric: RSRP: Value: 65
+Received RIC Indication:
+---Metric: RSRP: Value: 65
+Received RIC Indication:
+---Metric: RSRP: Value: 65
+Received RIC Indication:
+---Metric: RSRP: Value: 65
+Received RIC Indication:
+---Metric: RSRP: Value: 65
+Received RIC Indication:
+---Metric: RSRP: Value: 65
+Received RIC Indication:
+---Metric: RSRP: Value: 65
+Remove handle number = 1
+E42 RIC_SUBSCRIPTION_DELETE_REQUEST  sdr->ric_id.ran_func_id 147  sdr->ric_id.ric_req_id 1
+[xApp]: E42 SUBSCRIPTION-DELETE sent
+adding event fd = 8 ev-> 7
+Received RIC Indication:
+---Metric: RSRP: Value: 65
+[xApp]: E42 SUBSCRIPTION DELETE RESPONSE received
+Pending event size before remove = 1
+[xApp]: Successfully received SUBSCRIPTION-DELETE-RESPONSE
+Closing the agent socket: Socket operation on non-socket
+[xApp]: Sucessfully stopped
 ```
