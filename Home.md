@@ -263,7 +263,7 @@ RRC NR reconfiguration successful.
 ```
 It is clear that the connection has been made successfully once the UE has been assigned an IP, this is seen in `PDU Session Establishment successful. IP: 10.45.1.2`. The NR connection is then confirmed with the `RRC NR reconfiguration successful`. message.
 
-if PDU session not create could be from incomplete make/make install. So need to repeat the installation
+if PDU session not create like `Failed to setup/configure GW interface` could be from incomplete make/make install. So need to repeat the installation
 
 ### Test IP Traffic with Ping. The ping test will run alongside with the next test (xApp). Wihtout ping running, RSRP metrics receive from xapp_kpm_moni will result as RSRP = 0.
 we add ue1 from link: https://docs.srsran.com/projects/project/en/latest/tutorials/source/srsUE/source/index.html#srsue-appnote at section 
