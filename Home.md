@@ -225,11 +225,8 @@ open5gs_5gc | 09/15 06:24:40.598: [amf] INFO: gNB-N2[10.53.1.1] max_num_of_ostre
 ```
 - in case socket is in used like below, kill it with 
 ```
-Connecting to AMF on 10.53.1.2:38412
-Failed to bind UDP socket to 10.53.1.1:2152. Address already in use
-Available radio types: zmq.
-srsGNB ERROR: Unable to create radio session.
-Aborted
+sudo netstat -plten
+sudo kill -9 <port number>
 ```
 
 ### srsUE
