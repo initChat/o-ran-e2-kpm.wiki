@@ -143,15 +143,14 @@ FINDING ZEROMQ.
 ```
 
 ### Config gNB and UE
-the gNB change is
-
-Enable E2 agents in all DUs and enable E2SM_KPM service module:
+download gnb and ue config files from https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html \
+the gNB change is Enable E2 agents in all DUs and enable E2SM_KPM service module:
 ```
 e2:
   enable_du_e2: true                # Enable DU E2 agent (one for each DU instance)
   e2sm_kpm_enabled: true            # Enable KPM service module
 ```
-Enable E2AP packet captures and set the name of the output pcap file:
+and Enable E2AP packet captures and set the name of the output pcap file:
 ```
 pcap:
   e2ap_enable: true                 # Set to true to enable E2AP PCAPs.
