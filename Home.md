@@ -71,6 +71,7 @@ $ g++ --version
 not install from source (https://github.com/zeromq/libzmq/issues/4390) <br />
 but install from package: `$ sudo apt-get install libzmq3-dev`
 
+```
 git clone https://github.com/zeromq/czmq.git
 cd czmq
 ./autogen.sh
@@ -79,6 +80,7 @@ make
 sudo make install
 sudo ldconfig
 
+```
 ### srsRAN_Project
 from this link: https://github.com/srsran/srsRAN_Project/issues/158
 
