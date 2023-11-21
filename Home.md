@@ -170,7 +170,7 @@ from the list, we will open 6 terminal window for each of them
 from srsRAN_Project/docker
 ```
 cd ./srsRAN_Project/docker
-docker-compose up --build 5gc (i permission denied insisted, run this line in 'sudo')
+sudo docker-compose up --build 5gc
 ```
 from this issue: https://github.com/srsran/srsRAN_Project/issues/198, we need to comment line 79 `COPY subscriver_db.cs[v] .` in the srsRAN_Project/docker/open5gs/Dockerfile. and the issue will be solved
 
