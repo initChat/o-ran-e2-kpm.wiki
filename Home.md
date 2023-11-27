@@ -241,6 +241,13 @@ sudo kill -9 <port number>
 ### srsUE
 - download config file (ue.conf): https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html <br />
 - put the file in folder `./srsRAN_4G/build/srsue/src`
+
+before run the command 
+- add ue1 `sudo ip netns add ue1`
+- check ue `sudo ip netns list`
+or else it will show `Failed to setup/configure GW interface`
+
+then
 - run command `sudo ./srsue ./ue_zmq.conf`
 ```
 oem@oem-ThinkPad-L14-Gen-2:~/work/srsRAN_4G/build/srsue/src$ sudo ./srsue ./ue_zmq.conf 
