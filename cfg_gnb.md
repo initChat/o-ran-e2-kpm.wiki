@@ -1,3 +1,4 @@
+# config gNB and UE for different parameters
 ## cfg_gnb_zmq.yaml
 **1. mcs_table = only qam64 work, qam256 need further adjustment, and qpsk is not in the list**
 ```
@@ -21,6 +22,6 @@ ru_sdr:
 cell_cfg:
    channel_bandwidth_MHz: 10
    # channel_bandwidth_MHz: 20  # not working the UE cannot connect them
-
-try change cfg_ue_czmq.yaml
+```
+## cfg_ue_czmq.yaml
 1. srate - not working
