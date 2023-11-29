@@ -411,3 +411,69 @@ Closing the agent socket: Socket operation on non-socket
 ```
 
 for recent update (as tested on 29/11/2023) they change from RSRP metrics to DRB.RlcSduTransmittedVolumeDL - Data Radio Bearer RLC SDU (package type in RLC layer)
+```
+chatchamon@chatchamon-ThinkPad-L14-Gen-2:~/o-ran-e2-kpm/flexric/build/examples/xApp/c/monitor$ ./xapp_kpm_moni 
+Setting the config -c file to /usr/local/etc/flexric/flexric.conf
+Setting path -p for the shared libraries to /usr/local/lib/flexric/
+[xAapp]: Initializing ... 
+[xApp]: nearRT-RIC IP Address = 127.0.0.1, PORT = 36422
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libpdcp_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libmac_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libkpm_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libtc_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libgtp_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/libslice_sm.so 
+[E2 AGENT]: Opening plugin from path = /usr/local/lib/flexric/librlc_sm.so 
+[NEAR-RIC]: Loading SM ID = 144 with def = PDCP_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 142 with def = MAC_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 147 with def = ORAN-E2SM-KPM 
+[NEAR-RIC]: Loading SM ID = 146 with def = TC_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 148 with def = GTP_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 145 with def = SLICE_STATS_V0 
+[NEAR-RIC]: Loading SM ID = 143 with def = RLC_STATS_V0 
+Filename = /tmp/xapp_db_1701248761004926 
+ [xApp]: E42 SETUP-REQUEST sent
+adding event fd = 8 ev-> 4 
+[xApp]: E42 SETUP-RESPONSE received
+[xApp]: xApp ID = 7 
+Registered E2 Nodes = 1 
+Pending event size before remove = 1 
+Connected E2 nodes = 1
+Registered node 0 ran func id = 147 
+ Generated of req_id = 1 
+[xApp]: RIC SUBSCRIPTION REQUEST sent
+adding event fd = 8 ev-> 5 
+[xApp]: SUBSCRIPTION RESPONSE received
+Pending event size before remove = 1 
+[xApp]: Successfully SUBSCRIBED to ran function = 147 
+Received RIC Indication: 
+---Metric: DRB.RlcSduTransmittedVolumeDL: Value: 6
+Received RIC Indication: 
+---Metric: DRB.RlcSduTransmittedVolumeDL: Value: 6
+Received RIC Indication: 
+---Metric: DRB.RlcSduTransmittedVolumeDL: Value: 7
+Received RIC Indication: 
+---Metric: DRB.RlcSduTransmittedVolumeDL: Value: 6
+Received RIC Indication: 
+---Metric: DRB.RlcSduTransmittedVolumeDL: Value: 6
+Received RIC Indication: 
+---Metric: DRB.RlcSduTransmittedVolumeDL: Value: 6
+Received RIC Indication: 
+---Metric: DRB.RlcSduTransmittedVolumeDL: Value: 7
+Received RIC Indication: 
+---Metric: DRB.RlcSduTransmittedVolumeDL: Value: 6
+Received RIC Indication: 
+---Metric: DRB.RlcSduTransmittedVolumeDL: Value: 6
+Remove handle number = 1 
+E42 RIC_SUBSCRIPTION_DELETE_REQUEST  sdr->ric_id.ran_func_id 147  sdr->ric_id.ric_req_id 1 
+[xApp]: E42 SUBSCRIPTION-DELETE sent 
+adding event fd = 8 ev-> 7 
+Received RIC Indication: 
+---Metric: DRB.RlcSduTransmittedVolumeDL: Value: 6
+[xApp]: E42 SUBSCRIPTION DELETE RESPONSE received
+Pending event size before remove = 1 
+[xApp]: Successfully received SUBSCRIPTION-DELETE-RESPONSE 
+Closing the agent socket: Socket operation on non-socket 
+[xApp]: Sucessfully stopped 
+Test xApp run SUCCESSFULLY
+```
