@@ -409,3 +409,5 @@ Pending event size before remove = 1
 Closing the agent socket: Socket operation on non-socket
 [xApp]: Sucessfully stopped
 ```
+
+for recent update (as tested on 29/11/2023) they change from RSRP metrics to DRB.RlcSduTransmittedVolumeDL - Data Radio Bearer RLC SDU (package type in RLC layer)
