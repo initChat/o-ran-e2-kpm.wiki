@@ -21,3 +21,6 @@ ru_sdr:
 cell_cfg:
    channel_bandwidth_MHz: 10
    # channel_bandwidth_MHz: 20  # not working the UE cannot connect them
+
+try change cfg_ue_czmq.yaml
+1. srate - not working
