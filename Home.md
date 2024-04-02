@@ -172,7 +172,32 @@ from srsRAN_Project/docker
 cd ./srsRAN_Project/docker
 sudo docker-compose up --build 5gc
 ```
+in case it cannot run try
+```
+sudo docker compose up --build 5gc
+```
+
 from this issue: https://github.com/srsran/srsRAN_Project/issues/198, we need to comment line 79 `COPY subscriver_db.cs[v] .` in the srsRAN_Project/docker/open5gs/Dockerfile. and the issue will be solved
+
+in case of conflict, following this troubleshooting [https://open5gs.org/open5gs/docs/troubleshoot/01-simple-issues/](https://open5gs.org/open5gs/docs/troubleshoot/01-simple-issues/)
+```
+$ systemctl restart open5gs-mmed.service
+$ systemctl restart open5gs-sgwcd.service
+$ systemctl restart open5gs-smfd.service
+$ systemctl restart open5gs-amfd.service
+$ systemctl restart open5gs-sgwud.service
+$ systemctl restart open5gs-upfd.service
+$ systemctl restart open5gs-hssd.service
+$ systemctl restart open5gs-pcrfd.service
+$ systemctl restart open5gs-nrfd.service
+$ systemctl restart open5gs-scpd.service
+$ systemctl restart open5gs-ausfd.service
+$ systemctl restart open5gs-udmd.service
+$ systemctl start open5gs-pcfd.service
+$ systemctl start open5gs-nssfd.service
+$ systemctl start open5gs-bsfd.service
+$ systemctl start open5gs-udrd.service
+```
 
 ### NearRT-RIC
 Start example NearRT-RIC provided in FlexRIC framework:
