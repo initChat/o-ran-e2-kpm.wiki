@@ -180,7 +180,7 @@ sudo docker compose up --build 5gc
 from this issue: https://github.com/srsran/srsRAN_Project/issues/198, we need to comment line 79 `COPY subscriver_db.cs[v] .` in the srsRAN_Project/docker/open5gs/Dockerfile. and the issue will be solved
 
 in case of issue, following this simple troubleshooting [https://open5gs.org/open5gs/docs/troubleshoot/01-simple-issues/](https://open5gs.org/open5gs/docs/troubleshoot/01-simple-issues/).
-- replace `<command>` with `stop`, then do it again with `start`
+- replace `<command>` with `stop`, then do it again with `restart`
 ```
 >> sudo -i
 $ systemctl <command> open5gs-mmed.service
