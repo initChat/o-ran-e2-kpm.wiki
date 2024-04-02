@@ -179,7 +179,7 @@ sudo docker compose up --build 5gc
 
 from this issue: https://github.com/srsran/srsRAN_Project/issues/198, we need to comment line 79 `COPY subscriver_db.cs[v] .` in the srsRAN_Project/docker/open5gs/Dockerfile. and the issue will be solved
 
-in case of conflict, following this troubleshooting [https://open5gs.org/open5gs/docs/troubleshoot/01-simple-issues/](https://open5gs.org/open5gs/docs/troubleshoot/01-simple-issues/).
+in case of issue, following this simple troubleshooting [https://open5gs.org/open5gs/docs/troubleshoot/01-simple-issues/](https://open5gs.org/open5gs/docs/troubleshoot/01-simple-issues/).
 - replace `<command>` with `stop`, then do it again with `start`
 ```
 >> sudo -i
@@ -200,6 +200,21 @@ $ systemctl <command> open5gs-nssfd.service
 $ systemctl <command> open5gs-bsfd.service
 $ systemctl <command> open5gs-udrd.service
 >> exit
+```
+However, if the issue state the replicate of docker, just delete the docker, and sudo docker compose again
+```
+[+] Running 0/0
+ ⠋ Container 148131f3b311_open5gs_5gc  Recreate                                           0.0s 
+Error response from daemon: Conflict. The container name "/148131f3b311_open5gs_5gc" is already in use by container "148131f3b31128cd348f0b0ad5cc07052820374a638021a23fb9baf02a6a5dac". You have to remove (or rename) that container to be able to reuse that name.
+
+>> sudo docker ps -a
+CONTAINER ID   IMAGE          COMMAND                  CREATED       STATUS                      PORTS     NAMES
+148131f3b311   107986675870   "./open5gs_entrypoin…"   3 weeks ago   Exited (139) 24 hours ago             148131f3b311_open5gs_5gc
+
+>> sudo docker rm 148131f3b311_open5gs_5gc
+148131f3b311_open5gs_5gc
+chatchamon@worker01:~/o-ran-e2-kpm/czmq/srsRAN_Project/docker$ sudo docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
 ```
 
 ### NearRT-RIC
