@@ -30,11 +30,11 @@
 - case 1:ue1 with 3 ping windows
 - case 2:3 ue (ue1, ue2, ue3) - check log/010324_3ue
 
-#### other note before start
+### other note before start
 - srsRAN_Project is inside czmq/ folder (accidentally install there)
 - configs files of gNB, UE, and xApp are in config_files/
 
-#### different config gNB, UE of nearRT-RIC and multiUE
+### different config gNB, UE of nearRT-RIC and multiUE
 for multiUE to be able to handle more load, they set symbol rate, channel bandwidth, scs, into two times of original configuration
 
 |component | main | Topic | NearRT-RIC | multiUE |
@@ -56,9 +56,8 @@ for multiUE to be able to handle more load, they set symbol rate, channel bandwi
 the max number of PRB need to be correspond with used bandwidth - BW 20, PRB 106 
 
 
-## To run the system
-## 1. single UE muli load
-### 1.1 configuration
+# Running the network
+### 1. configuration
 #### gnb
 gnb config files \
 - made the symbol rate higher (from 11.52e6 to 23.04e6) \
@@ -101,7 +100,7 @@ ip_devname = tun_srsue
 ip_netmask = 255.255.255.0
 ```
 
-### 1.2 Testing the network
+### 2 Testing the network
 #### Routing configuraiton
 - before being able to ping UE, you need to add a route to the UE on the host machine (open5GS docker container)
   - The ip address group 10.45.0.0/16 is from 10.45.0.1 to 10.45.255.254 (10.45.255.255 is for broadcast)
@@ -179,7 +178,7 @@ by stop and restart open5gs service, then
 sudo ifconfig ogstun 0.0.0.0 down
 ```
 
-#### 1.3 Ping
+### 3 Ping
 - **Uplink**
 ```
 # test connection in uplink
@@ -215,7 +214,7 @@ PING 10.45.1.2 (10.45.1.2) 56(84) bytes of data.
 rtt min/avg/max/mdev = 24.747/35.979/55.032/11.432 ms
 ```
 
-#### 1.4 iPerf3
+### 4 iPerf3
 run iPerf client on the UE and iPerf server on the open5GS docker container
 ```
 # open5GS docker
