@@ -3,13 +3,22 @@
 **Tutorial**: nearRT-RIC and xApp_kpm: https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html <br />
 
 #### Table of Contents
+
 <!-- toc -->
+
 - [Installation](#installation)
     + [1. Install FlexRIC and dependencies](#1-install-flexric-and-dependencies)
     + [Install Swig](#install-swig)
     + [Installl dependencies](#installl-dependencies)
     + [Install FlexRIC](#install-flexric)
       - [change gcc and g++ version to 10](#change-gcc-and-g-version-to-10)
+    + [Install ccache (for fast re-compilation)](#install-ccache-for-fast-re-compilation)
+    + [2. USRP](#2-usrp)
+    + [2.1 UHD driver](#21-uhd-driver)
+      - [install UHD](#install-uhd)
+      - [Download the UHD FPGA images](#download-the-uhd-fpga-images)
+      - [Configure USB](#configure-usb)
+      - [Connect the USRP](#connect-the-usrp)
     + [2. ZeroMQ](#2-zeromq)
     + [3. srsRAN_Project](#3-srsran_project)
     + [4. srsRAN_4G](#4-srsran_4g)
@@ -63,7 +72,7 @@ note
 - successful result look ([like this](https://github.com/pchat-imm/O-RAN-E2/assets/40858099/7b289958-38c7-45b2-aab5-ffe028d56d16))
 - if your **_make_** not successful ([like this](https://github.com/pchat-imm/O-RAN-E2/assets/40858099/477cca85-d84f-4758-9b31-1ca518f84e7f))
 
-#### change gcc and g++ version to 10
+### change gcc and g++ version to 10
 follow this link: https://linuxconfig.org/how-to-switch-between-multiple-gcc-and-g-compiler-versions-on-ubuntu-22-04-lts-jammy-jellyfish
 
 Install GCC and G++ compiler
@@ -165,7 +174,10 @@ No UHD Devices Found
 ```
 sudo uhd_images_downloader  
 ```
-result as
+
+<details>
+  <summary>Result</summary>
+
 ```
 >> sudo uhd_images_downloader  
 [INFO] Using base URL: https://files.ettus.com/binaries/cache/
@@ -198,6 +210,7 @@ result as
 04839 kB / 04839 kB (100%) usb_common_windrv_default-g14000041.zip
 [INFO] Images download complete.
 ```
+</details>
 
 #### Configure USB
 - update udev rule so non-root users can access the device. his step for b200,b210,b200mini. Make sure no device connect when running commands
@@ -213,7 +226,10 @@ sudo udevadm trigger
 >> lsusb
 Bus 003 Device 015: ID 2500:0020 Ettus Research LLC USRP B210
 ```
-- check other command to see if uhd is working including: `uhd_find_devices`, `uhd_usrp_probe`
+- check other command to see if uhd is working including: `uhd_find_devices`, `uhd_usrp_probe` <br />
+<details>
+  <summary>uhd_find_devices </summary>
+
 ```
 >> uhd_find_devices 
 [INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
@@ -228,6 +244,11 @@ Device Address:
     type: b200
 
 ```
+</details>
+
+<details>
+  <summary>uhd_usrp_probe </summary>
+
 ```
 >> uhd_usrp_probe 
 [INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
@@ -343,6 +364,7 @@ Device Address:
 |   |   |   |   Gain Elements: None
 
 ```
+</details>
 
 ### 2. ZeroMQ
 not install from source (https://github.com/zeromq/libzmq/issues/4390) <br />
