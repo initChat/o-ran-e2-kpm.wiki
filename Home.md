@@ -82,6 +82,268 @@ $ gcc --version
 $ g++ --version
 ```
 
+### Install ccache (for fast re-compilation)
+before make any code with gcc, g++ <br />
+installation following this link: https://askubuntu.com/questions/470545/how-do-i-set-up-ccache
+```
+# Install package
+sudo apt install -y ccache
+
+# Update symlinks
+sudo /usr/sbin/update-ccache-symlinks
+
+# Prepend ccache into the PATH
+echo 'export PATH="/usr/lib/ccache:$PATH"' | tee -a ~/.bashrc
+
+# Source bashrc to test the new PATH
+source ~/.bashrc && echo $PATH
+```
+path will looks like this 
+```
+/usr/lib/ccache/:/usr/lib/ccache/:/home/chatchamon/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin
+```
+and the gcc and g++ will run faster when you 'configure/compile' again, make sure ti deletre 'Cmake/ourput' files
+```
+/usr/lib/ccache//gcc
+/usr/lib/ccache//g++
+```
+
+### 2. USRP
+### 2.1 UHD driver
+following this page: https://kb.ettus.com/Building_and_Installing_the_USRP_Open-Source_Toolchain_(UHD_and_GNU_Radio)_on_Linux
+
+#### install UHD 
+- update the system and install dependencies
+```
+>> sudo apt-get update
+
+>> sudo apt-get -y install autoconf automake build-essential ccache cmake cpufrequtils doxygen ethtool fort77 g++ gir1.2-gtk-3.0 git gobject-introspection gpsd gpsd-clients inetutils-tools libasound2-dev libboost-all-dev libcomedi-dev libcppunit-dev libfftw3-bin libfftw3-dev libfftw3-doc libfontconfig1-dev libgmp-dev libgps-dev libgsl-dev liblog4cpp5-dev libncurses5 libncurses5-dev libpulse-dev libqt5opengl5-dev libqwt-qt5-dev libsdl1.2-dev libtool libudev-dev libusb-1.0-0 libusb-1.0-0-dev libusb-dev libxi-dev libxrender-dev libzmq3-dev libzmq5 ncurses-bin python3-cheetah python3-click python3-click-plugins python3-click-threading python3-dev python3-docutils python3-gi python3-gi-cairo python3-gps python3-lxml python3-mako python3-numpy python3-opengl python3-pyqt5 python3-requests python3-scipy python3-setuptools python3-six python3-sphinx python3-yaml python3-zmq python3-ruamel.yaml swig wget
+```
+- build and install UHD from source code
+```
+git clone https://github.com/EttusResearch/uhd
+cd uhd
+```
+- select LTS version of UHD either 3.15 or 4.0 as recomended (https://docs.srsran.com/projects/project/en/latest/user_manuals/source/installation.html)
+```
+# check full tag version
+git tag -l
+
+# select version
+git checkout v4.0.0.0
+```
+- then create build folder within the repo
+```
+cd host
+mkdir build
+cd build
+cmake ..
+make
+
+# optional
+make test
+```
+- after that, install UHD with default install prefix under the /usr/local/lib
+```
+sudo make install
+```
+- update the system's shared library cache
+```
+sudo ldconfig
+``` 
+export environment variable defined with other folder
+```
+export LD_LIBRARY_PATH=/usr/local/lib
+```
+close the terminal, then open and run the command without connecting any devices to see if it has uhd installed
+```
+uhd_find_devices
+[INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
+No UHD Devices Found
+```
+#### Download the UHD FPGA images 
+```
+sudo uhd_images_downloader  
+```
+result as
+```
+>> sudo uhd_images_downloader  
+[INFO] Using base URL: https://files.ettus.com/binaries/cache/
+[INFO] Images destination: /usr/local/share/uhd/images
+[INFO] No inventory file found at /usr/local/share/uhd/images/inventory.json. Creating an empty one.
+21486 kB / 21486 kB (100%) x3xx_x310_fpga_default-gbe53058.zip
+20061 kB / 20061 kB (100%) x3xx_x300_fpga_default-gbe53058.zip
+01152 kB / 01152 kB (100%) e3xx_e310_sg1_fpga_default-gbe53058.zip
+01138 kB / 01138 kB (100%) e3xx_e310_sg3_fpga_default-gbe53058.zip
+10194 kB / 10194 kB (100%) e3xx_e320_fpga_default-g413ebee.zip
+20816 kB / 20816 kB (100%) n3xx_n310_fpga_default-gbe53058.zip
+14296 kB / 14296 kB (100%) n3xx_n300_fpga_default-gbe53058.zip
+27135 kB / 27135 kB (100%) n3xx_n320_fpga_default-gbe53058.zip
+00488 kB / 00488 kB (100%) b2xx_b200_fpga_default-gf2ec5c9.zip
+00482 kB / 00482 kB (100%) b2xx_b200mini_fpga_default-gf2ec5c9.zip
+00867 kB / 00867 kB (100%) b2xx_b210_fpga_default-gf2ec5c9.zip
+00521 kB / 00521 kB (100%) b2xx_b205mini_fpga_default-gf2ec5c9.zip
+00167 kB / 00167 kB (100%) b2xx_common_fw_default-g437381b.zip
+00007 kB / 00007 kB (100%) usrp2_usrp2_fw_default-g6bea23d.zip
+00450 kB / 00450 kB (100%) usrp2_usrp2_fpga_default-g6bea23d.zip
+02415 kB / 02415 kB (100%) usrp2_n200_fpga_default-g6bea23d.zip
+00009 kB / 00009 kB (100%) usrp2_n200_fw_default-g6bea23d.zip
+02757 kB / 02757 kB (100%) usrp2_n210_fpga_default-g6bea23d.zip
+00009 kB / 00009 kB (100%) usrp2_n210_fw_default-g6bea23d.zip
+02123 kB / 02123 kB (100%) n230_n230_fpga_default-ge57dfe0.zip
+00319 kB / 00319 kB (100%) usrp1_usrp1_fpga_default-g6bea23d.zip
+00522 kB / 00522 kB (100%) usrp1_b100_fpga_default-g6bea23d.zip
+00006 kB / 00006 kB (100%) usrp1_b100_fw_default-g6bea23d.zip
+00017 kB / 00017 kB (100%) octoclock_octoclock_fw_default-g14000041.zip
+04839 kB / 04839 kB (100%) usb_common_windrv_default-g14000041.zip
+[INFO] Images download complete.
+```
+
+#### Configure USB
+- update udev rule so non-root users can access the device. his step for b200,b210,b200mini. Make sure no device connect when running commands
+```
+cd /uhd/host/utils
+sudo cp uhd-usrp.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+#### Connect the USRP
+- check usb connection, should show `Ettus Research LLC USRP B210`
+```
+>> lsusb
+Bus 003 Device 015: ID 2500:0020 Ettus Research LLC USRP B210
+```
+- check other command to see if uhd is working including: `uhd_find_devices`, `uhd_usrp_probe`
+```
+>> uhd_find_devices 
+[INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
+[INFO] [B200] Loading firmware image: /usr/local/share/uhd/images/usrp_b200_fw.hex...
+--------------------------------------------------
+-- UHD Device 0
+--------------------------------------------------
+Device Address:
+    serial: 326C096
+    name: MyB210
+    product: B210
+    type: b200
+
+```
+```
+>> uhd_usrp_probe 
+[INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
+[INFO] [B200] Detected Device: B210
+[INFO] [B200] Loading FPGA image: /usr/local/share/uhd/images/usrp_b210_fpga.bin...
+[INFO] [B200] Operating over USB 3.
+[INFO] [B200] Detecting internal GPSDO.... 
+[INFO] [GPS] No GPSDO found
+[INFO] [B200] Initialize CODEC control...
+[INFO] [B200] Initialize Radio control...
+[INFO] [B200] Performing register loopback test... 
+[INFO] [B200] Register loopback test passed
+[INFO] [B200] Performing register loopback test... 
+[INFO] [B200] Register loopback test passed
+[INFO] [B200] Setting master clock rate selection to 'automatic'.
+[INFO] [B200] Asking for clock rate 16.000000 MHz... 
+[INFO] [B200] Actually got clock rate 16.000000 MHz.
+  _____________________________________________________
+ /
+|       Device: B-Series Device
+|     _____________________________________________________
+|    /
+|   |       Mboard: B210
+|   |   serial: 326C096
+|   |   name: MyB210
+|   |   product: 2
+|   |   revision: 4
+|   |   FW Version: 8.0
+|   |   FPGA Version: 16.0
+|   |   
+|   |   Time sources:  none, internal, external, gpsdo
+|   |   Clock sources: internal, external, gpsdo
+|   |   Sensors: ref_locked
+|   |     _____________________________________________________
+|   |    /
+|   |   |       RX DSP: 0
+|   |   |   
+|   |   |   Freq range: -8.000 to 8.000 MHz
+|   |     _____________________________________________________
+|   |    /
+|   |   |       RX DSP: 1
+|   |   |   
+|   |   |   Freq range: -8.000 to 8.000 MHz
+|   |     _____________________________________________________
+|   |    /
+|   |   |       RX Dboard: A
+|   |   |     _____________________________________________________
+|   |   |    /
+|   |   |   |       RX Frontend: A
+|   |   |   |   Name: FE-RX2
+|   |   |   |   Antennas: TX/RX, RX2
+|   |   |   |   Sensors: temp, rssi, lo_locked
+|   |   |   |   Freq range: 50.000 to 6000.000 MHz
+|   |   |   |   Gain range PGA: 0.0 to 76.0 step 1.0 dB
+|   |   |   |   Bandwidth range: 200000.0 to 56000000.0 step 0.0 Hz
+|   |   |   |   Connection Type: IQ
+|   |   |   |   Uses LO offset: No
+|   |   |     _____________________________________________________
+|   |   |    /
+|   |   |   |       RX Frontend: B
+|   |   |   |   Name: FE-RX1
+|   |   |   |   Antennas: TX/RX, RX2
+|   |   |   |   Sensors: temp, rssi, lo_locked
+|   |   |   |   Freq range: 50.000 to 6000.000 MHz
+|   |   |   |   Gain range PGA: 0.0 to 76.0 step 1.0 dB
+|   |   |   |   Bandwidth range: 200000.0 to 56000000.0 step 0.0 Hz
+|   |   |   |   Connection Type: IQ
+|   |   |   |   Uses LO offset: No
+|   |   |     _____________________________________________________
+|   |   |    /
+|   |   |   |       RX Codec: A
+|   |   |   |   Name: B210 RX dual ADC
+|   |   |   |   Gain Elements: None
+|   |     _____________________________________________________
+|   |    /
+|   |   |       TX DSP: 0
+|   |   |   
+|   |   |   Freq range: -8.000 to 8.000 MHz
+|   |     _____________________________________________________
+|   |    /
+|   |   |       TX DSP: 1
+|   |   |   
+|   |   |   Freq range: -8.000 to 8.000 MHz
+|   |     _____________________________________________________
+|   |    /
+|   |   |       TX Dboard: A
+|   |   |     _____________________________________________________
+|   |   |    /
+|   |   |   |       TX Frontend: A
+|   |   |   |   Name: FE-TX2
+|   |   |   |   Antennas: TX/RX
+|   |   |   |   Sensors: temp, lo_locked
+|   |   |   |   Freq range: 50.000 to 6000.000 MHz
+|   |   |   |   Gain range PGA: 0.0 to 89.8 step 0.2 dB
+|   |   |   |   Bandwidth range: 200000.0 to 56000000.0 step 0.0 Hz
+|   |   |   |   Connection Type: IQ
+|   |   |   |   Uses LO offset: No
+|   |   |     _____________________________________________________
+|   |   |    /
+|   |   |   |       TX Frontend: B
+|   |   |   |   Name: FE-TX1
+|   |   |   |   Antennas: TX/RX
+|   |   |   |   Sensors: temp, lo_locked
+|   |   |   |   Freq range: 50.000 to 6000.000 MHz
+|   |   |   |   Gain range PGA: 0.0 to 89.8 step 0.2 dB
+|   |   |   |   Bandwidth range: 200000.0 to 56000000.0 step 0.0 Hz
+|   |   |   |   Connection Type: IQ
+|   |   |   |   Uses LO offset: No
+|   |   |     _____________________________________________________
+|   |   |    /
+|   |   |   |       TX Codec: A
+|   |   |   |   Name: B210 TX dual DAC
+|   |   |   |   Gain Elements: None
+
+```
+
 ### 2. ZeroMQ
 not install from source (https://github.com/zeromq/libzmq/issues/4390) <br />
 but install from package: `$ sudo apt-get install libzmq3-dev`
@@ -94,8 +356,10 @@ cd czmq
 make
 sudo make install
 sudo ldconfig
-
 ```
+
+
+
 ### 3. srsRAN_Project
 from this link: https://github.com/srsran/srsRAN_Project/issues/158
 
