@@ -1,10 +1,31 @@
 # Welcome to the O-RAN-E2 wiki!
-**description**: this page consists of installation, basic running the project, and test the use case nearRT-RIC w/ kpm xapp <br />
-**tutorial**: nearRT-RIC and xApp_kpm: https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html <br />
+**Description**: this page consists of installation, basic running the project, and test the use case nearRT-RIC w/ kpm xapp <br />
+**Tutorial**: nearRT-RIC and xApp_kpm: https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html <br />
 
+#### Table of Contents
+<!-- toc -->
+- [Installation](#installation)
+    + [1. Install FlexRIC and dependencies](#1-install-flexric-and-dependencies)
+    + [Install Swig](#install-swig)
+    + [Installl dependencies](#installl-dependencies)
+    + [Install FlexRIC](#install-flexric)
+      - [change gcc and g++ version to 10](#change-gcc-and-g-version-to-10)
+    + [2. ZeroMQ](#2-zeromq)
+    + [3. srsRAN_Project](#3-srsran_project)
+    + [4. srsRAN_4G](#4-srsran_4g)
+    + [5. Config gNB and UE](#5-config-gnb-and-ue)
+- [Running the network](#running-the-network)
+    + [1. open5GS core](#1-open5gs-core)
+    + [2. NearRT-RIC](#2-nearrt-ric)
+    + [3. gNB](#3-gnb)
+    + [4. srsUE](#4-srsue)
+    + [Test IP Traffic with Ping. The ping test will run alongside with the next test (xApp). Wihtout ping running, RSRP metrics receive from xapp_kpm_moni will result as RSRP = 0.](#test-ip-traffic-with-ping-the-ping-test-will-run-alongside-with-the-next-test-xapp-wihtout-ping-running-rsrp-metrics-receive-from-xapp_kpm_moni-will-result-as-rsrp--0)
+    + [xApp](#xapp)
+
+<!-- tocstop -->
 
 # Installation
-### 1. FlexRIC
+### 1. Install FlexRIC and dependencies
 ### Install Swig
 
 follow this link: https://swig.org/svn.html
@@ -136,7 +157,7 @@ FINDING ZEROMQ.
 -- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.74.0/BoostConfig.cmake (found suitable version "1.74.0", minimum required is "1.35") found components: program_options
 ```
 
-### Config gNB and UE
+### 5. Config gNB and UE
 download gnb and ue config files from https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html \
 the gNB change is Enable E2 agents in all DUs and enable E2SM_KPM service module:
 ```
@@ -163,7 +184,7 @@ in the following order
 6. xApp
 from the list, we will open 6 terminal window for each of them
 
-### open5GS core
+### 1. open5GS core
 from srsRAN_Project/docker
 ```
 cd ./srsRAN_Project/docker
@@ -214,7 +235,7 @@ chatchamon@worker01:~/o-ran-e2-kpm/czmq/srsRAN_Project/docker$ sudo docker ps -a
 CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
 ```
 
-### NearRT-RIC
+### 2. NearRT-RIC
 Start example NearRT-RIC provided in FlexRIC framework:
 ```
 ./flexric/build/examples/ric/nearRT-RIC
@@ -237,7 +258,7 @@ Setting path -p for the shared libraries to /usr/local/lib/flexric/
 fd created with 6 
 ```
 
-### gNB
+### 3. gNB
 start with CPU performance mode
 - The CPU governor of the PC should be set to performance mode to allow for maximum compute power and throughput. Config for Ubuntu
 ```
@@ -300,7 +321,7 @@ sudo netstat -plten
 sudo kill -9 <port number>
 ```
 
-### srsUE
+### 4. srsUE
 - download config file (ue.conf): https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html <br />
 - put the file in folder `./srsRAN_4G/build/srsue/src`
 
