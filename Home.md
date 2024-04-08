@@ -241,6 +241,28 @@ fd created with 6
 ```
 
 ### gNB
+start with CPU performance mode
+- The CPU governor of the PC should be set to performance mode to allow for maximum compute power and throughput. Config for Ubuntu
+```
+echo "performance" | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
+```
+- then config in the srsran script
+```
+>> cd o-ran-e2-kpm/czmq/srsRAN_Project
+>> sudo ./scripts/srsran_performance 
+
+Would you like to set the CPU governor to performance: [Y/n]: y
+Scaling governor set to performance
+Would you like to disable KMS polling: [Y/n]: y
+Disabled DRM KMS polling
+Would you like to tweak the network buffer sizes: [Y/n]: y
+net.core.wmem_max = 33554432
+net.core.rmem_max = 33554432
+net.core.wmem_default = 33554432
+net.core.rmem_default = 33554432
+Tweaked network buffer sizes
+```
+Then continue with config files and run the gNB
 - download config file (gNB.conf): https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html <br />
 - put the file in folder `./srsRAN_Project/build/apps/gnb`
 - run command `sudo ./gnb -c gnb_zmq.yaml`
