@@ -1,16 +1,10 @@
 # Welcome to the O-RAN-E2 wiki!
-### follow this link
-main: https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html
+**description**: this page consists of installation, basic running the project, and test the use case nearRT-RIC w/ kpm xapp <br />
+**tutorial**: nearRT-RIC and xApp_kpm: https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html <br />
 
-## Installation
-- PC with Ubuntu 22.04.1 LTS
-- [srsRAN UE](https://github.com/srsran/srsRAN_4G) (srsRAN 4G 23.04 or later)
-- [ZeroMQ](https://zeromq.org/)
-- [FlexRIC](https://gitlab.eurecom.fr/mosaic5g/flexric)
-- [Open5GS 5G Core](https://open5gs.org/)
-- Wireshark (Version 4.0.7 or later)
 
-## FlexRIC
+# Installation
+### 1. FlexRIC
 ### Install Swig
 
 follow this link: https://swig.org/svn.html
@@ -67,7 +61,7 @@ $ gcc --version
 $ g++ --version
 ```
 
-### ZeroMQ
+### 2. ZeroMQ
 not install from source (https://github.com/zeromq/libzmq/issues/4390) <br />
 but install from package: `$ sudo apt-get install libzmq3-dev`
 
@@ -81,7 +75,7 @@ sudo make install
 sudo ldconfig
 
 ```
-### srsRAN_Project
+### 3. srsRAN_Project
 from this link: https://github.com/srsran/srsRAN_Project/issues/158
 
 install dependencies as we cannot install zeromq from source, then install srsRAN_Project, and finish make result look like ([finish](https://github.com/pchat-imm/O-RAN-E2/assets/40858099/3bc09335-e3eb-4ba6-ab21-46268ef55f8a))
@@ -104,7 +98,7 @@ also during cmake it show zeromq disable by default
 -- Found libZEROMQ: /usr/include, /usr/lib/x86_64-linux-gnu/libzmq.so
 ```
 
-### srsRAN_4G
+### 4. srsRAN_4G
 install dependencies from this link: https://docs.srsran.com/projects/4g/en/latest/general/source/1_installation.html 
 ```
 sudo apt-get install build-essential cmake libfftw3-dev libmbedtls-dev libboost-program-options-dev libconfig++-dev libsctp-dev
@@ -156,7 +150,10 @@ pcap:
   e2ap_enable: true                 # Set to true to enable E2AP PCAPs.
   e2ap_filename: /tmp/gnb_e2ap.pcap # Path where the E2AP PCAP is stored.
 ```
-## Running the network
+
+
+
+# Running the network
 in the following order
 1. open5GS
 2. NearRT-RIC
