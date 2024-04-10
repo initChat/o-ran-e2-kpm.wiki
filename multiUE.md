@@ -5,30 +5,26 @@
 
 <!-- toc -->
 
-  * [successful use case](#successful-use-case)
     + [other note before start](#other-note-before-start)
     + [different config gNB, UE of nearRT-RIC and multiUE](#different-config-gnb-ue-of-nearrt-ric-and-multiue)
-- [To run the system](#to-run-the-system)
-- [1. single UE muli load](#1-single-ue-muli-load)
-  * [1.1 configuration](#11-configuration)
-    + [gnb](#gnb)
-    + [srsUE](#srsue)
-  * [1.2 Testing the network](#12-testing-the-network)
-    + [Routing configuraiton](#routing-configuraiton)
-    + [in case of wrong routing table](#in-case-of-wrong-routing-table)
-    + [1.3 Ping](#13-ping)
-    + [1.4 iPerf3](#14-iperf3)
-- [Result use case: single UE multi-load (1 UE 3 pings windows)](#result-use-case-single-ue-multi-load-1-ue-3-pings-windows)
-- [Result use case: multi UE (3 UE)](#result-use-case-multi-ue-3-ue)
-    + [ue1](#ue1)
-    + [ue2](#ue2)
-    + [ue3](#ue3)
+    + [successful use case](#successful-use-case)
+    + [setup ue for multi-ue (case 2)](#setup-ue-for-multi-ue-case-2)
+- [Running the network](#running-the-network)
+    + [1. configuration](#1-configuration)
+      - [gnb](#gnb)
+      - [srsUE](#srsue)
+    + [2 Testing the network](#2-testing-the-network)
+      - [Routing configuraiton](#routing-configuraiton)
+      - [in case of wrong routing table](#in-case-of-wrong-routing-table)
+    + [3 Ping](#3-ping)
+    + [4 iPerf3](#4-iperf3)
+  * [Result use case: single UE multi-load (1 UE 3 pings windows)](#result-use-case-single-ue-multi-load-1-ue-3-pings-windows)
+  * [Result use case: multi UE (3 UE)](#result-use-case-multi-ue-3-ue)
+      - [ue1](#ue1)
+      - [ue2](#ue2)
+      - [ue3](#ue3)
 
 <!-- tocstop -->
-
-### successful use case
-- case 1:ue1 with 3 ping windows
-- case 2:3 ue (ue1, ue2, ue3) - check log/010324_3ue
 
 ### other note before start
 - srsRAN_Project is inside czmq/ folder (accidentally install there)
@@ -37,23 +33,65 @@
 ### different config gNB, UE of nearRT-RIC and multiUE
 for multiUE to be able to handle more load, they set symbol rate, channel bandwidth, scs, into two times of original configuration
 
-|component | main | Topic | NearRT-RIC | multiUE |
-|----------|------|-------|------------|---------|
-|gnb || ru_sdr | srate | 11.52 | 23.04 |
-| | cell_cfg | channel_bandwidth_MHz | 10 | 20 |
-| |	   | common_scs | 15 | 30 |
-| |	   | pdcch: coreset0_index | 6 | 12 |  
-| | e2 | enable_du_e2 | true | | 
-| |    | e2sm_kpm_enabled | true | |
-| |    | addr | 127.0.0.1 | |
-| |    | port | 36421 | |
-| | metrics | rlc_json_enable | 1 | |
-| |	  | rlc_report_period | 1000 | |
-|ue| rf | srate | 11.52e6 | 23.04e6 | 
-| | rat.nr| max_nof_prb | | 106 |
-| |	  | nof_prb | | 106|
+|component | main     | Topic                 | NearRT-RIC | multiUE |
+|----------|----------|-----------------------|------------|---------|
+|gnb       |          | ru_sdr (srate)        | 11.52      | 23.04   |
+|          | cell_cfg | channel_bandwidth_MHz | 10         | 20      |
+|          |          | common_scs            | 15         | 30      |
+|          |          | pdcch: coreset0_index | 6          | 12      |  
+|          | e2       | enable_du_e2          | true       |         | 
+|          |          | e2sm_kpm_enabled      | true       |         |
+|          |          | addr                  | 127.0.0.1  |         |
+|          |          | port                  | 36421      |         |
+|          | metrics  | rlc_json_enable       | 1          |         |
+|          |          | rlc_report_period     | 1000       |         |
+|ue        | rf       | srate                 | 11.52e6    | 23.04e6 | 
+|          | rat.nr   | max_nof_prb           |            | 106     |
+|          |          | nof_prb               |            | 106     |
 
 the max number of PRB need to be correspond with used bandwidth - BW 20, PRB 106 
+
+
+### successful use case
+- case 1: ue1 with 3 ping windows
+- case 2: 3 ue (ue1, ue2, ue3) - check log/010324_3ue
+
+
+### setup ue for multi-ue (case 2)
+1. rf - device argument 
+| topic         |device | tx port        | rx port        |
+|---------------|-------|----------------|----------------|
+|device argument|ue1    | 127.0.0.1:2101 | 127.0.0.1:2100 |
+|               |ue2    | 127.0.0.1:2101 | 127.0.0.1:2100 |
+|               |ue3    | 127.0.0.1:2101 | 127.0.0.1:2100 |
+```
+[rf]
+device_name = zmq
+device_args = tx_port=tcp://127.0.0.1:2101,rx_port=tcp://127.0.0.1:2100,base_srate=11.52e6
+```
+2. pcap name (mac_filename, mac_nr_filename, nas_filename)
+```
+[pcap]
+enable = none
+mac_filename = /tmp/ue1_mac.pcap
+mac_nr_filename = /tmp/ue1_mac_nr.pcap
+nas_filename = /tmp/ue1_nas.pcap
+```
+3. log name 
+```
+[log]
+filename = /tmp/ue1.log
+```
+4. usim
+```
+[usim]
+mode = soft
+algo = milenage
+opc  = 63BFA50EE6523365FF14C1F45F88737D
+k    = 00112233445566778899aabbccddeeff
+imsi = 001010123456780
+imei = 353490069873319
+```
 
 
 # Running the network
