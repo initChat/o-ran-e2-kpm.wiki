@@ -11,18 +11,22 @@
     + [Install Swig](#install-swig)
     + [Installl dependencies](#installl-dependencies)
     + [Install FlexRIC](#install-flexric)
-      - [change gcc and g++ version to 10](#change-gcc-and-g-version-to-10)
+    + [change gcc and g++ version to 10](#change-gcc-and-g-version-to-10)
     + [Install ccache (for fast re-compilation)](#install-ccache-for-fast-re-compilation)
     + [2. USRP](#2-usrp)
     + [2.1 UHD driver](#21-uhd-driver)
       - [install UHD](#install-uhd)
       - [Download the UHD FPGA images](#download-the-uhd-fpga-images)
+      - [Install gnu radio (already done)](#install-gnu-radio-already-done)
       - [Configure USB](#configure-usb)
       - [Connect the USRP](#connect-the-usrp)
+      - [Thread priority scheduling](#thread-priority-scheduling)
     + [2. ZeroMQ](#2-zeromq)
     + [3. srsRAN_Project](#3-srsran_project)
     + [4. srsRAN_4G](#4-srsran_4g)
     + [5. Config gNB and UE](#5-config-gnb-and-ue)
+      - [5.1 for nearRT-RIC and xApp](#51-for-nearrt-ric-and-xapp)
+      - [5.2 for USRP 210](#52-for-usrp-210)
 - [Running the network](#running-the-network)
     + [1. open5GS core](#1-open5gs-core)
     + [2. NearRT-RIC](#2-nearrt-ric)
@@ -147,6 +151,14 @@ cd host
 mkdir build
 cd build
 cmake ..
+```
+the cmake should return, if not please check the website
+```
+--   Boost include directories: /usr/include
+--   Boost library directories: /usr/lib/x86_64-linux-gnu
+```
+then `make` it
+```
 make
 
 # optional
@@ -160,7 +172,7 @@ sudo make install
 ```
 sudo ldconfig
 ``` 
-export environment variable defined with other folder
+export environment variable defined with other folder, add this line to the end of `sudo nano $HOME/.bashrc`
 ```
 export LD_LIBRARY_PATH=/usr/local/lib
 ```
@@ -212,6 +224,8 @@ sudo uhd_images_downloader
 ```
 </details>
 
+#### Install gnu radio (already done)
+
 #### Configure USB
 - update udev rule so non-root users can access the device. his step for b200,b210,b200mini. Make sure no device connect when running commands
 ```
@@ -221,12 +235,12 @@ sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
 #### Connect the USRP
-- check usb connection, should show `Ettus Research LLC USRP B210`
+- with USB interface, `lsusb` command should show `Ettus Research LLC USRP B210` with VID:PID of `2500:0021`
 ```
 >> lsusb
 Bus 003 Device 015: ID 2500:0020 Ettus Research LLC USRP B210
 ```
-- check other command to see if uhd is working including: `uhd_find_devices`, `uhd_usrp_probe` <br />
+- check other command to see if uhd is working including: `uhd_find_devices`, `uhd_usrp_probe`, and example in `/usr/local/lib/uhd/example` <br />
 <details>
   <summary>uhd_find_devices </summary>
 
@@ -366,6 +380,77 @@ Device Address:
 ```
 </details>
 
+<details>
+  <summary> benchmark_rate in  uhd example</summary>
+  
+```
+sudo ./benchmark_rate --rx_rate 10e6 --tx_rate 10e6
+
+[INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
+[00:00:00.000118] Creating the usrp device with: ...
+[INFO] [B200] Detected Device: B210
+[INFO] [B200] Operating over USB 3.
+[INFO] [B200] Initialize CODEC control...
+[INFO] [B200] Initialize Radio control...
+[INFO] [B200] Performing register loopback test... 
+[INFO] [B200] Register loopback test passed
+[INFO] [B200] Performing register loopback test... 
+[INFO] [B200] Register loopback test passed
+[INFO] [B200] Setting master clock rate selection to 'automatic'.
+[INFO] [B200] Asking for clock rate 16.000000 MHz... 
+[INFO] [B200] Actually got clock rate 16.000000 MHz.
+Using Device: Single USRP:
+  Device: B-Series Device
+  Mboard 0: B210
+  RX Channel: 0
+    RX DSP: 0
+    RX Dboard: A
+    RX Subdev: FE-RX2
+  RX Channel: 1
+    RX DSP: 1
+    RX Dboard: A
+    RX Subdev: FE-RX1
+  TX Channel: 0
+    TX DSP: 0
+    TX Dboard: A
+    TX Subdev: FE-TX2
+  TX Channel: 1
+    TX DSP: 1
+    TX Dboard: A
+    TX Subdev: FE-TX1
+
+[00:00:02.295728978] Setting device timestamp to 0...
+[INFO] [B200] Asking for clock rate 40.000000 MHz... 
+[INFO] [B200] Actually got clock rate 40.000000 MHz.
+[00:00:02.692968427] Testing receive rate 10.000000 Msps on 1 channels
+Setting TX spp to 2040
+[00:00:02.715658392] Testing transmit rate 10.000000 Msps on 1 channels
+[00:00:12.972366349] Benchmark complete.
+
+
+Benchmark rate summary:
+  Num received samples:     102746818
+  Num dropped samples:      0
+  Num overruns detected:    0
+  Num transmitted samples:  102585480
+  Num sequence errors (Tx): 0
+  Num sequence errors (Rx): 0
+  Num underruns detected:   0
+  Num late commands:        0
+  Num timeouts (Tx):        0
+  Num timeouts (Rx):        0
+
+
+Done!
+```
+</details>>
+
+
+#### Thread priority scheduling
+[ ] add info here (from: https://kb.ettus.com/Building_and_Installing_the_USRP_Open-Source_Toolchain_(UHD_and_GNU_Radio)_on_Linux)
+
+
+
 ### 2. ZeroMQ
 not install from source (https://github.com/zeromq/libzmq/issues/4390) <br />
 but install from package: `$ sudo apt-get install libzmq3-dev`
@@ -444,6 +529,7 @@ FINDING ZEROMQ.
 ```
 
 ### 5. Config gNB and UE
+#### 5.1 for nearRT-RIC and xApp
 download gnb and ue config files from https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html \
 the gNB change is Enable E2 agents in all DUs and enable E2SM_KPM service module:
 ```
@@ -456,6 +542,37 @@ and Enable E2AP packet captures and set the name of the output pcap file:
 pcap:
   e2ap_enable: true                 # Set to true to enable E2AP PCAPs.
   e2ap_filename: /tmp/gnb_e2ap.pcap # Path where the E2AP PCAP is stored.
+```
+#### 5.2 for USRP 210
+```
+amf:
+  addr: 10.53.1.2                                                 # The address or hostname of the AMF.
+  bind_addr: 10.53.1.1                                            # A local IP that the gNB binds to for>
+
+ru_sdr:
+  device_driver: uhd                                              # The RF driver name.
+  device_args: type=b200                                          # Optionally pass arguments to the selected RF driver.
+  sync: internal                                                  # (@!mm - changed from `external` to `internal`) external as GPSD0
+  srate: 23.04                                                    # RF sample rate might need to be adjusted according to selected bandwidth.
+  tx_gain: 75                                                     # Transmit gain of the RF might need to adjusted to the given situation.
+  rx_gain: 75                                                     # Receive gain of the RF might need to adjusted to the given situation.
+
+cell_cfg:
+  dl_arfcn: 368500                                                # ARFCN of the downlink carrier (center frequency).
+  band: 3                                                         # The NR band.
+  channel_bandwidth_MHz: 20                                       # Bandwith in MHz. Number of PRBs will be automatically derived.
+  common_scs: 15                                                  # Subcarrier spacing in kHz used for data.
+  plmn: "00101"                                                   # PLMN broadcasted by the gNB.
+  tac: 7                                                          # Tracking area code (needs to match the core configuration). 
+  pdcch:
+    dedicated:
+      ss2_type: common                                            # Set search space to common to match capabilities
+      dci_format_0_1_and_1_1: false                               # Use fallback DCI to match srsUE capabilities
+    common:
+      ss0_index: 0                                                # Set search space zero index to match srsUE capabilities
+      coreset0_index: 12                                          # Set search CORESET Zero index to match srsUE capabilities
+  prach:
+    prach_config_index: 1        
 ```
 
 
