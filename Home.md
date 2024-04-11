@@ -382,7 +382,7 @@ Device Address:
 
 <details>
   <summary> benchmark_rate in  uhd example</summary>
-  
+
 ```
 sudo ./benchmark_rate --rx_rate 10e6 --tx_rate 10e6
 
@@ -443,7 +443,7 @@ Benchmark rate summary:
 
 Done!
 ```
-</details>>
+</details>
 
 
 #### Thread priority scheduling
