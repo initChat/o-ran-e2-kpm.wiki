@@ -1,5 +1,5 @@
 # Welcome to the O-RAN-E2 wiki!
-**Description**: this page consists of installation, basic running the project, and test the use case nearRT-RIC w/ kpm xapp <br />
+**Description**: this page consists of installation, basic running the project on ZMQ, and test the use case nearRT-RIC w/ kpm xapp <br />
 **Tutorial**: nearRT-RIC and xApp_kpm: https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html <br />
 
 #### Table of Contents
@@ -13,14 +13,6 @@
     + [Install FlexRIC](#install-flexric)
     + [change gcc and g++ version to 10](#change-gcc-and-g-version-to-10)
     + [Install ccache (for fast re-compilation)](#install-ccache-for-fast-re-compilation)
-    + [2. USRP](#2-usrp)
-    + [2.1 UHD driver](#21-uhd-driver)
-      - [install UHD](#install-uhd)
-      - [Download the UHD FPGA images](#download-the-uhd-fpga-images)
-      - [Install gnu radio (already done)](#install-gnu-radio-already-done)
-      - [Configure USB](#configure-usb)
-      - [Connect the USRP](#connect-the-usrp)
-      - [Thread priority scheduling](#thread-priority-scheduling)
     + [2. ZeroMQ](#2-zeromq)
     + [3. srsRAN_Project](#3-srsran_project)
     + [4. srsRAN_4G](#4-srsran_4g)
@@ -43,13 +35,31 @@
 
 follow this link: https://swig.org/svn.html
 ```
-$ git clone https://github.com/swig/swig.git
-$ cd swig
-$ ./autogen.sh
-$ ./configure --prefix=/usr/
-$ make
-$ make install (if not work use sudo make install)
+git clone https://github.com/swig/swig.git
+cd swig
+./autogen.sh
+./configure --prefix=/usr/
+make
+make install (if not work use sudo make install)
 ```
+for the first time running `./autogen.sh`, with no alocal
+```
+sudo apt-get install autotools-dev
+sudo apt-get install automake
+```
+for the first time running `./configure --prefix=/usr/` and error
+```
+## ./configure --prefix
+# configure: error: no acceptable C compiler found in $PATH
+>> sudo apt install build-essential
+
+# Cannot find pcre2-config script from PCRE2 (Perl Compatible Regular Expressions)
+>> sudo apt install libpcre2-dev
+
+# WARNING: 'bison' is missing on your system.
+>> sudo apt install bison
+```
+
 if you cannot **_make_** 
 - maybe your folder contain 'spacebar' in the name
 - or need to install autoconf, automake, aclocal
@@ -59,41 +69,51 @@ if you cannot **_make_**
 
 ### Install FlexRIC 
 clone the branch 'e2ap-v2', and download the patch from the [main link](https://docs.srsran.com/projects/project/en/latest/tutorials/source/flexric/source/index.html)
+updated 120424, clone from branch `br-flexric`
+```
+git clone https://gitlab.eurecom.fr/mosaic5g/flexric.git
+cd flexric
+git checkout br-flexric
+mkdir build
+cd build
+cmake ../
 
+# change gcc and g++ version before proceed below
+make
+sudo make install
 ```
-$ git clone https://gitlab.eurecom.fr/mosaic5g/flexric.git
-$ cd flexric
-$ git checkout e2ap-v2
-$ git apply -v ./flexric.patch
-$ mkdir build
-$ cd build
-$ cmake ../
-$ make
-$ make install
-```
-note
-- if your `flexric.patch` still shown in `git status`, don't worry, just apply it
-- successful result look ([like this](https://github.com/pchat-imm/O-RAN-E2/assets/40858099/7b289958-38c7-45b2-aab5-ffe028d56d16))
-- if your **_make_** not successful ([like this](https://github.com/pchat-imm/O-RAN-E2/assets/40858099/477cca85-d84f-4758-9b31-1ca518f84e7f))
+**before make** you need to change gcc and g++ version to 10
 
 ### change gcc and g++ version to 10
 follow this link: https://linuxconfig.org/how-to-switch-between-multiple-gcc-and-g-compiler-versions-on-ubuntu-22-04-lts-jammy-jellyfish
 
 Install GCC and G++ compiler
 ```
-$ sudo apt update
-$ sudo apt install build-essential
-$ sudo apt -y install gcc-10 g++-10
+sudo apt update
+sudo apt install build-essential
+sudo apt -y install gcc-10 g++-10
 ```
 Update alternative, then compile the version 10, and check if the version selected correctly
 ```
-$ sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-10 10
-$ sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-10 10
-$ sudo update-alternatives --config gcc
-$ sudo update-alternatives --config g++
-$ gcc --version
-$ g++ --version
+sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-10 10
+sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-10 10
+sudo update-alternatives --config gcc
+sudo update-alternatives --config g++
 ```
+and check gcc and g++ version
+```
+gcc --version
+gcc (Ubuntu 10.5.0-1ubuntu1~22.04) 10.5.0
+
+g++ --version
+g++ (Ubuntu 10.5.0-1ubuntu1~22.04) 10.5.0
+```
+after that, run `make` command
+```
+make
+sudo make install
+```
+
 
 ### Install ccache (for fast re-compilation)
 before make any code with gcc, g++ <br />
@@ -115,341 +135,12 @@ path will looks like this
 ```
 /usr/lib/ccache/:/usr/lib/ccache/:/home/chatchamon/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin
 ```
-and the gcc and g++ will run faster when you 'configure/compile' again, make sure ti deletre 'Cmake/ourput' files
+and test successful of ccache
 ```
-/usr/lib/ccache//gcc
-/usr/lib/ccache//g++
+>> which g++ gcc
+/usr/lib/ccache/gcc
+/usr/lib/ccache/g++
 ```
-
-### 2. USRP
-### 2.1 UHD driver
-following this page: https://kb.ettus.com/Building_and_Installing_the_USRP_Open-Source_Toolchain_(UHD_and_GNU_Radio)_on_Linux
-
-#### install UHD 
-- update the system and install dependencies
-```
->> sudo apt-get update
-
->> sudo apt-get -y install autoconf automake build-essential ccache cmake cpufrequtils doxygen ethtool fort77 g++ gir1.2-gtk-3.0 git gobject-introspection gpsd gpsd-clients inetutils-tools libasound2-dev libboost-all-dev libcomedi-dev libcppunit-dev libfftw3-bin libfftw3-dev libfftw3-doc libfontconfig1-dev libgmp-dev libgps-dev libgsl-dev liblog4cpp5-dev libncurses5 libncurses5-dev libpulse-dev libqt5opengl5-dev libqwt-qt5-dev libsdl1.2-dev libtool libudev-dev libusb-1.0-0 libusb-1.0-0-dev libusb-dev libxi-dev libxrender-dev libzmq3-dev libzmq5 ncurses-bin python3-cheetah python3-click python3-click-plugins python3-click-threading python3-dev python3-docutils python3-gi python3-gi-cairo python3-gps python3-lxml python3-mako python3-numpy python3-opengl python3-pyqt5 python3-requests python3-scipy python3-setuptools python3-six python3-sphinx python3-yaml python3-zmq python3-ruamel.yaml swig wget
-```
-- build and install UHD from source code
-```
-git clone https://github.com/EttusResearch/uhd
-cd uhd
-```
-- select LTS version of UHD either 3.15 or 4.0 as recomended (https://docs.srsran.com/projects/project/en/latest/user_manuals/source/installation.html)
-```
-# check full tag version
-git tag -l
-
-# select version
-git checkout v4.0.0.0
-```
-- then create build folder within the repo
-```
-cd host
-mkdir build
-cd build
-cmake ..
-```
-the cmake should return, if not please check the website
-```
---   Boost include directories: /usr/include
---   Boost library directories: /usr/lib/x86_64-linux-gnu
-```
-then `make` it
-```
-make
-
-# optional
-make test
-```
-- after that, install UHD with default install prefix under the /usr/local/lib
-```
-sudo make install
-```
-- update the system's shared library cache
-```
-sudo ldconfig
-``` 
-export environment variable defined with other folder, add this line to the end of `sudo nano $HOME/.bashrc`
-```
-export LD_LIBRARY_PATH=/usr/local/lib
-```
-close the terminal, then open and run the command without connecting any devices to see if it has uhd installed
-```
-uhd_find_devices
-[INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
-No UHD Devices Found
-```
-#### Download the UHD FPGA images 
-```
-sudo uhd_images_downloader  
-```
-
-<details>
-  <summary>Result</summary>
-
-```
->> sudo uhd_images_downloader  
-[INFO] Using base URL: https://files.ettus.com/binaries/cache/
-[INFO] Images destination: /usr/local/share/uhd/images
-[INFO] No inventory file found at /usr/local/share/uhd/images/inventory.json. Creating an empty one.
-21486 kB / 21486 kB (100%) x3xx_x310_fpga_default-gbe53058.zip
-20061 kB / 20061 kB (100%) x3xx_x300_fpga_default-gbe53058.zip
-01152 kB / 01152 kB (100%) e3xx_e310_sg1_fpga_default-gbe53058.zip
-01138 kB / 01138 kB (100%) e3xx_e310_sg3_fpga_default-gbe53058.zip
-10194 kB / 10194 kB (100%) e3xx_e320_fpga_default-g413ebee.zip
-20816 kB / 20816 kB (100%) n3xx_n310_fpga_default-gbe53058.zip
-14296 kB / 14296 kB (100%) n3xx_n300_fpga_default-gbe53058.zip
-27135 kB / 27135 kB (100%) n3xx_n320_fpga_default-gbe53058.zip
-00488 kB / 00488 kB (100%) b2xx_b200_fpga_default-gf2ec5c9.zip
-00482 kB / 00482 kB (100%) b2xx_b200mini_fpga_default-gf2ec5c9.zip
-00867 kB / 00867 kB (100%) b2xx_b210_fpga_default-gf2ec5c9.zip
-00521 kB / 00521 kB (100%) b2xx_b205mini_fpga_default-gf2ec5c9.zip
-00167 kB / 00167 kB (100%) b2xx_common_fw_default-g437381b.zip
-00007 kB / 00007 kB (100%) usrp2_usrp2_fw_default-g6bea23d.zip
-00450 kB / 00450 kB (100%) usrp2_usrp2_fpga_default-g6bea23d.zip
-02415 kB / 02415 kB (100%) usrp2_n200_fpga_default-g6bea23d.zip
-00009 kB / 00009 kB (100%) usrp2_n200_fw_default-g6bea23d.zip
-02757 kB / 02757 kB (100%) usrp2_n210_fpga_default-g6bea23d.zip
-00009 kB / 00009 kB (100%) usrp2_n210_fw_default-g6bea23d.zip
-02123 kB / 02123 kB (100%) n230_n230_fpga_default-ge57dfe0.zip
-00319 kB / 00319 kB (100%) usrp1_usrp1_fpga_default-g6bea23d.zip
-00522 kB / 00522 kB (100%) usrp1_b100_fpga_default-g6bea23d.zip
-00006 kB / 00006 kB (100%) usrp1_b100_fw_default-g6bea23d.zip
-00017 kB / 00017 kB (100%) octoclock_octoclock_fw_default-g14000041.zip
-04839 kB / 04839 kB (100%) usb_common_windrv_default-g14000041.zip
-[INFO] Images download complete.
-```
-</details>
-
-#### Install gnu radio (already done)
-
-#### Configure USB
-- update udev rule so non-root users can access the device. his step for b200,b210,b200mini. Make sure no device connect when running commands
-```
-cd /uhd/host/utils
-sudo cp uhd-usrp.rules /etc/udev/rules.d/
-sudo udevadm control --reload-rules
-sudo udevadm trigger
-```
-#### Connect the USRP
-- with USB interface, `lsusb` command should show `Ettus Research LLC USRP B210` with VID:PID of `2500:0021`
-```
->> lsusb
-Bus 003 Device 015: ID 2500:0020 Ettus Research LLC USRP B210
-```
-- check other command to see if uhd is working including: `uhd_find_devices`, `uhd_usrp_probe`, and example in `/usr/local/lib/uhd/example` <br />
-<details>
-  <summary>uhd_find_devices </summary>
-
-```
->> uhd_find_devices 
-[INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
-[INFO] [B200] Loading firmware image: /usr/local/share/uhd/images/usrp_b200_fw.hex...
---------------------------------------------------
--- UHD Device 0
---------------------------------------------------
-Device Address:
-    serial: 326C096
-    name: MyB210
-    product: B210
-    type: b200
-
-```
-</details>
-
-<details>
-  <summary>uhd_usrp_probe </summary>
-
-```
->> uhd_usrp_probe 
-[INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
-[INFO] [B200] Detected Device: B210
-[INFO] [B200] Loading FPGA image: /usr/local/share/uhd/images/usrp_b210_fpga.bin...
-[INFO] [B200] Operating over USB 3.
-[INFO] [B200] Detecting internal GPSDO.... 
-[INFO] [GPS] No GPSDO found
-[INFO] [B200] Initialize CODEC control...
-[INFO] [B200] Initialize Radio control...
-[INFO] [B200] Performing register loopback test... 
-[INFO] [B200] Register loopback test passed
-[INFO] [B200] Performing register loopback test... 
-[INFO] [B200] Register loopback test passed
-[INFO] [B200] Setting master clock rate selection to 'automatic'.
-[INFO] [B200] Asking for clock rate 16.000000 MHz... 
-[INFO] [B200] Actually got clock rate 16.000000 MHz.
-  _____________________________________________________
- /
-|       Device: B-Series Device
-|     _____________________________________________________
-|    /
-|   |       Mboard: B210
-|   |   serial: 326C096
-|   |   name: MyB210
-|   |   product: 2
-|   |   revision: 4
-|   |   FW Version: 8.0
-|   |   FPGA Version: 16.0
-|   |   
-|   |   Time sources:  none, internal, external, gpsdo
-|   |   Clock sources: internal, external, gpsdo
-|   |   Sensors: ref_locked
-|   |     _____________________________________________________
-|   |    /
-|   |   |       RX DSP: 0
-|   |   |   
-|   |   |   Freq range: -8.000 to 8.000 MHz
-|   |     _____________________________________________________
-|   |    /
-|   |   |       RX DSP: 1
-|   |   |   
-|   |   |   Freq range: -8.000 to 8.000 MHz
-|   |     _____________________________________________________
-|   |    /
-|   |   |       RX Dboard: A
-|   |   |     _____________________________________________________
-|   |   |    /
-|   |   |   |       RX Frontend: A
-|   |   |   |   Name: FE-RX2
-|   |   |   |   Antennas: TX/RX, RX2
-|   |   |   |   Sensors: temp, rssi, lo_locked
-|   |   |   |   Freq range: 50.000 to 6000.000 MHz
-|   |   |   |   Gain range PGA: 0.0 to 76.0 step 1.0 dB
-|   |   |   |   Bandwidth range: 200000.0 to 56000000.0 step 0.0 Hz
-|   |   |   |   Connection Type: IQ
-|   |   |   |   Uses LO offset: No
-|   |   |     _____________________________________________________
-|   |   |    /
-|   |   |   |       RX Frontend: B
-|   |   |   |   Name: FE-RX1
-|   |   |   |   Antennas: TX/RX, RX2
-|   |   |   |   Sensors: temp, rssi, lo_locked
-|   |   |   |   Freq range: 50.000 to 6000.000 MHz
-|   |   |   |   Gain range PGA: 0.0 to 76.0 step 1.0 dB
-|   |   |   |   Bandwidth range: 200000.0 to 56000000.0 step 0.0 Hz
-|   |   |   |   Connection Type: IQ
-|   |   |   |   Uses LO offset: No
-|   |   |     _____________________________________________________
-|   |   |    /
-|   |   |   |       RX Codec: A
-|   |   |   |   Name: B210 RX dual ADC
-|   |   |   |   Gain Elements: None
-|   |     _____________________________________________________
-|   |    /
-|   |   |       TX DSP: 0
-|   |   |   
-|   |   |   Freq range: -8.000 to 8.000 MHz
-|   |     _____________________________________________________
-|   |    /
-|   |   |       TX DSP: 1
-|   |   |   
-|   |   |   Freq range: -8.000 to 8.000 MHz
-|   |     _____________________________________________________
-|   |    /
-|   |   |       TX Dboard: A
-|   |   |     _____________________________________________________
-|   |   |    /
-|   |   |   |       TX Frontend: A
-|   |   |   |   Name: FE-TX2
-|   |   |   |   Antennas: TX/RX
-|   |   |   |   Sensors: temp, lo_locked
-|   |   |   |   Freq range: 50.000 to 6000.000 MHz
-|   |   |   |   Gain range PGA: 0.0 to 89.8 step 0.2 dB
-|   |   |   |   Bandwidth range: 200000.0 to 56000000.0 step 0.0 Hz
-|   |   |   |   Connection Type: IQ
-|   |   |   |   Uses LO offset: No
-|   |   |     _____________________________________________________
-|   |   |    /
-|   |   |   |       TX Frontend: B
-|   |   |   |   Name: FE-TX1
-|   |   |   |   Antennas: TX/RX
-|   |   |   |   Sensors: temp, lo_locked
-|   |   |   |   Freq range: 50.000 to 6000.000 MHz
-|   |   |   |   Gain range PGA: 0.0 to 89.8 step 0.2 dB
-|   |   |   |   Bandwidth range: 200000.0 to 56000000.0 step 0.0 Hz
-|   |   |   |   Connection Type: IQ
-|   |   |   |   Uses LO offset: No
-|   |   |     _____________________________________________________
-|   |   |    /
-|   |   |   |       TX Codec: A
-|   |   |   |   Name: B210 TX dual DAC
-|   |   |   |   Gain Elements: None
-
-```
-</details>
-
-<details>
-  <summary> benchmark_rate in  uhd example</summary>
-
-```
-sudo ./benchmark_rate --rx_rate 10e6 --tx_rate 10e6
-
-[INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
-[00:00:00.000118] Creating the usrp device with: ...
-[INFO] [B200] Detected Device: B210
-[INFO] [B200] Operating over USB 3.
-[INFO] [B200] Initialize CODEC control...
-[INFO] [B200] Initialize Radio control...
-[INFO] [B200] Performing register loopback test... 
-[INFO] [B200] Register loopback test passed
-[INFO] [B200] Performing register loopback test... 
-[INFO] [B200] Register loopback test passed
-[INFO] [B200] Setting master clock rate selection to 'automatic'.
-[INFO] [B200] Asking for clock rate 16.000000 MHz... 
-[INFO] [B200] Actually got clock rate 16.000000 MHz.
-Using Device: Single USRP:
-  Device: B-Series Device
-  Mboard 0: B210
-  RX Channel: 0
-    RX DSP: 0
-    RX Dboard: A
-    RX Subdev: FE-RX2
-  RX Channel: 1
-    RX DSP: 1
-    RX Dboard: A
-    RX Subdev: FE-RX1
-  TX Channel: 0
-    TX DSP: 0
-    TX Dboard: A
-    TX Subdev: FE-TX2
-  TX Channel: 1
-    TX DSP: 1
-    TX Dboard: A
-    TX Subdev: FE-TX1
-
-[00:00:02.295728978] Setting device timestamp to 0...
-[INFO] [B200] Asking for clock rate 40.000000 MHz... 
-[INFO] [B200] Actually got clock rate 40.000000 MHz.
-[00:00:02.692968427] Testing receive rate 10.000000 Msps on 1 channels
-Setting TX spp to 2040
-[00:00:02.715658392] Testing transmit rate 10.000000 Msps on 1 channels
-[00:00:12.972366349] Benchmark complete.
-
-
-Benchmark rate summary:
-  Num received samples:     102746818
-  Num dropped samples:      0
-  Num overruns detected:    0
-  Num transmitted samples:  102585480
-  Num sequence errors (Tx): 0
-  Num sequence errors (Rx): 0
-  Num underruns detected:   0
-  Num late commands:        0
-  Num timeouts (Tx):        0
-  Num timeouts (Rx):        0
-
-
-Done!
-```
-</details>
-
-
-#### Thread priority scheduling
-[ ] add info here (from: https://kb.ettus.com/Building_and_Installing_the_USRP_Open-Source_Toolchain_(UHD_and_GNU_Radio)_on_Linux)
-
-
 
 ### 2. ZeroMQ
 not install from source (https://github.com/zeromq/libzmq/issues/4390) <br />
@@ -464,7 +155,6 @@ make
 sudo make install
 sudo ldconfig
 ```
-
 
 
 ### 3. srsRAN_Project
@@ -963,3 +653,23 @@ Closing the agent socket: Socket operation on non-socket
 [xApp]: Sucessfully stopped 
 Test xApp run SUCCESSFULLY
 ```
+
+#### info sim card
+<details close>
+<summary><b> info on sim card </b></summary>
+
+|IMSI |ICCID  |ACC  |PIN1 |PUK1 |PIN2 |PUK2 |Ki |OPC  |ADM1 |KIC1 |KID1 |KIK1 |KIC2 |KID2 |KIK2 |KIC3 |KID3 |KIK3
+| ---  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|999700000062710  |8988211000000627102  |0001 |1863 |60656842 |7188 |69439472 |0B0B97D8586F3E1DE59D0578247C448D |958254FECC8B3062FE01BF8C054677CF |57910110 |ACA89091EFBA1D9DDD579FF23BCF46D2 |5DB06EFC3FFC8019B919455638EFA7AB |F9800E73708AFD6923741989581BD755 |025558C332319F627C047EB8873C2514 |FB6C8AF247047D0676CC07C41932BE2E |A96886F051D1F9A89041D12A8337250E |87F8B66D6CA879AAA6D90AF0729BB343 |0EAE945547BAAB8D2671341D5045BE9B |875546A3F15622E87A2C1419A7E18D18|
+|999700000062711  |8988211000000627110  |0002 |9273 |80898657 |2581 |45431615 |D2F199A52AE9D3E415AAFD6655AD3F88 |410E9BB1834729971619E4D714D29B0A |34061030 |F16439C77BFD0DC82E3453B472E6F473 |872598184337F6184C76D9E0EF8CCAEB |B942CCAB1326D81B584160421E87CC70 |D136DCD03C2CBB50D59DB7C8B13D83E5 |27E13714856403458C1FBA15126D8C8D |0951027029E9B7DF31E52C32406D7EDB |CBA5A3E57674CA7E11F39BFD7E34C854 |CF9FDBA6DA97E8A6B5E76EC35D52A895 |49E8183DA60F2EE9E7507F75F2A68E95|
+|999700000062712  |8988211000000627128  |0004 |8330 |26544562 |3188 |95209499 |13C3845F6212C9AD945665C835508CC0 |B884FD8F3497D1CBA3997208A81A4AA7 |36645353 |F9B3E413EF34180FD29C4FBB7DB04188 |BAC70E5C5BEF8D6E20F8FA1EA68EE0EF |925C4077C9F155C7AEFF417374D10E57 |D386248F970F9DB0CB816A16587F75C4 |B792130A4A18C875097C0909997BFAF0 |9B2D255ADBEDDA2F4871BC9EFEAC9BBF |288619DB6D727097C3A3B09EEEE4EB8D |D54819B9964C7E10B71CF7C19124652B |73346CAD76D6882941C730553A3BFD50|
+|999700000062713  |8988211000000627136  |0008 |2481 |43215893 |5679 |21192366 |96E5235D7BD18E48BEF1B85521383C4E |B1C0A05123C419D615B71EC0F8CE13AB |73947583 |BAEFEE018E08B0DE276DCF03900BE2AF |B2037C9475B7C9A2D8637F8B9651B835 |AED8AB5736726DB4BF6CF1FE44E61BF6 |EF00A3344612955BC3144E4DF8C719D4 |A42E9EBDFB3768C98AFEED6154E375F7 |240A034AE19677D51B1CB19DD5F63503 |6AC9B3640FD1FD90D50B43004C72C0A4 |EEA71035E53F67E7266E2C954212E6BC |55CADF364D70E23D7ADFA510902ABFC2|
+|999700000062714  |8988211000000627144  |0010 |9353 |57390501 |9336 |63122917 |DF8CBC862DB172C13CF09C37D7077009 |0357A1719313FE31EA8112131810C98F |76782966 |676FF8C1E63C9B5E42440BD2CAB904A9 |012F2D53A84DD2A49B5EB3DF909150D8 |AE2A7F7BBC1D90798642D14C1836A4F6 |F4D6F15DFAE71D630929FF47A6A4DEF8 |EF7184E65444042B2FC483F60F7E9A1F |16D5AA4B7ADD2BB651E7B4AA17AFF8CA |A40F63E77B2030BBC395F2B273706E3E |A3AB60E7035882F0749C580E72CFF258 |C00189E62A613AEBAA3D62F503E79CF0|
+|999700000062715  |8988211000000627151  |0020 |9485 |21058360 |4872 |96519362 |E27DB5641388DC88023383DF5B401EDB |8D69C7534358D38261B6C259B80D3E98 |68964860 |286CB70291B4E834D9BA920732CDF591 |FDBC115504FCC08F0D63185695FE37E9 |132475092A918257375F1D887AFDAE4F |757C941FBD2A28F26CF0FE5E2AC5CC0E |15FE9B2C1A2A31CEE3CE58CEF5B0DF96 |397F4A5A0C526957E1F3318B367126D0 |AB7EEC36E89AEA1867FF156021927ADB |2DE9C29710AB2B525557DEA1DA8C55FC |839A9F164252E43764EBB26DC6614CD7|
+|999700000062716  |8988211000000627169  |0040 |1464 |31198887 |2057 |36373760 |F359B8166EF46A372C88206B4462A324 |6DCF65673267D500311D018623921072 |41623193 |3862501C98CBBD5152A6CDBAF9BD2434 |E80CD41BBBC89490042942CF27CB297B |3D6141749CEB1F752B31A734E1E45CBC |F23E009CB9E7E5079C7ADB05580E979F |E47CCF8AD44E69557FAF0EB80BF6A6B7 |D98A7BEE33BB4CDF610C124AB98D6F07 |36BC12C5136B7FD96CA3779C6BE02956 |49471E50B41842C95614D4328F192068 |B52AB6D87E61E924E155D42FE8E3C2EA|
+|999700000062717  |8988211000000627177  |0080 |3284 |96140939 |9643 |93743379 |028220E005F873F1A3284F42372B2988 |43189F0995996E7E3679A066D24CEDED |28160161 |1183A8DB6724D3E2A74A75A3A62B92ED |4B7DD9C10DC3DFE773DB599BD727DB9E |FAC3A5060796B04CE55AA51F4256E967 |17306A88BCDDBB2616462DF486696980 |AC816E351D5D182DDB26F90D86306017 |B5E8CE7827E40E5919A85F7C5914B1DE |EA0EA0C3F684B22D138D6824E286DCE6 |D30D39E10FBFCF16A304AB5A15D85CB4 |170CC01E43B52D37DA4D09F2CFB5AE70|
+|999700000062718  |8988211000000627185  |0100 |6127 |10427798 |6198 |23000926 |F977E20E697D40B490705AEADE114FE0 |F69529E7DED8F8E43778D009E5D489B7 |90356141 |5BC9015E4E096DAD5CB0373F96AF62A4 |8601A153D1158185113FD671BD43C58B |66BC2351B1AA119F49C11173CBC0C6AC |CEB29AE0E2517E66A39E6BAE3E8A7F8E |FE59FBA49A16817FB3C66908220A7319 |762B4058A6899BD1DDF7B2D435BA39BA |6DFAC54B3C4DADCA8F3E15692200D117 |A70216CAF2EA3EFAAF4C44A58F7C002B |948D229E5A5F827A79D591F2F6BAE13C|
+|999700000062719  |8988211000000627193  |0200 |5640 |25025736 |1752 |46086423 |BEC6CEAECF3A07451282A63FE32C3D8A |DC30FF0D150098F8F0D3F9FB5537AD72 |96170539 |613BCEAE8CB3F8EE5BEBD7AF47E19B73 |EA046F17FCB1A4FFA54E70DB9305C849 |4602678689B82831CD7D49B6431AE55E |AEBF0E8647F3799DA00F00CB1941FCEF |246C031FE66C05DDE1B753FBF7199515 |65E67D61D2F122DFF88F76AE6DE08495 |C91FA25B7FFFF24CD85E69850554D6B8 |B0BACD46371DC420FA0ADAB4DEAFF583 |9C917F1A5E5CFF85FDBA12E6E59B936F|
+|
+
+</details>
