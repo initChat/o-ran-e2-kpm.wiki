@@ -6,6 +6,7 @@
 
 <!-- toc -->
 
+- [Before start](#before-start)
     + [other note before start](#other-note-before-start)
     + [different config gNB, UE of nearRT-RIC and multiUE](#different-config-gnb-ue-of-nearrt-ric-and-multiue)
     + [successful use case](#successful-use-case)
@@ -27,6 +28,7 @@
 
 <!-- tocstop -->
 
+# Before start
 ### other note before start
 - srsRAN_Project is inside czmq/ folder (accidentally install there)
 - configs files of gNB, UE, and xApp are in config_files/
@@ -59,7 +61,7 @@ the max number of PRB need to be correspond with used bandwidth - BW 20, PRB 106
 
 
 ### setup ue for multi-ue (case 2)
-1. rf - device argument 
+1. rf - device argument \
 | topic         |device | tx port        | rx port        |
 |---------------|-------|----------------|----------------|
 |device argument|ue1    | 127.0.0.1:2101 | 127.0.0.1:2100 |

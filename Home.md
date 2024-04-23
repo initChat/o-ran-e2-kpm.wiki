@@ -20,12 +20,13 @@
       - [5.1 for nearRT-RIC and xApp](#51-for-nearrt-ric-and-xapp)
       - [5.2 for USRP 210](#52-for-usrp-210)
 - [Running the network](#running-the-network)
-    + [1. open5GS core](#1-open5gs-core)
+    + [1. open5GS core (docker version)](#1-open5gs-core-docker-version)
     + [2. NearRT-RIC](#2-nearrt-ric)
     + [3. gNB](#3-gnb)
     + [4. srsUE](#4-srsue)
     + [Test IP Traffic with Ping. The ping test will run alongside with the next test (xApp). Wihtout ping running, RSRP metrics receive from xapp_kpm_moni will result as RSRP = 0.](#test-ip-traffic-with-ping-the-ping-test-will-run-alongside-with-the-next-test-xapp-wihtout-ping-running-rsrp-metrics-receive-from-xapp_kpm_moni-will-result-as-rsrp--0)
     + [xApp](#xapp)
+      - [info sim card](#info-sim-card)
 
 <!-- tocstop -->
 
@@ -277,7 +278,7 @@ in the following order
 6. xApp
 from the list, we will open 6 terminal window for each of them
 
-### 1. open5GS core
+### 1. open5GS core (docker version)
 from srsRAN_Project/docker
 ```
 cd ./srsRAN_Project/docker
