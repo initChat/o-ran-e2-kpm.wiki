@@ -1,6 +1,8 @@
-**Description**: basic installation and run on USRP <br />
+**Description**: run srsRAN_Project for 5G using USRP B210 <br />
 **Tutorial**: 
 - basic installation: https://docs.srsran.com/projects/project/en/latest/user_manuals/source/installation.html <br />
+- foundaiton of config gNB and open5gs: https://docs.srsran.com/projects/project/en/latest/tutorials/source/cotsUE/source/index.html
+- open5gs enable system: https://open5gs.org/open5gs/docs/guide/01-quickstart/
 
 #### Table of Contents
 
@@ -14,7 +16,7 @@
       - [Set up TUN device (not persist after reboot)](#set-up-tun-device-not-persist-after-reboot)
       - [Building Open5GS](#building-open5gs)
       - [Building the WebUI of Open5GS](#building-the-webui-of-open5gs)
-      - [Re-install with updated source code](#re-install-with-updated-source-code)
+      - [(!important) Adding a route for the UE to be able to connect to internet from open5gs](#important-adding-a-route-for-the-ue-to-be-able-to-connect-to-internet-from-open5gs)
     + [2. USRP](#2-usrp)
     + [2.1 UHD driver](#21-uhd-driver)
       - [install UHD](#install-uhd)
@@ -22,22 +24,8 @@
       - [Install gnu radio (already done)](#install-gnu-radio-already-done)
       - [Configure USB](#configure-usb)
       - [Connect the USRP](#connect-the-usrp)
-      - [Thread priority scheduling](#thread-priority-scheduling)
     + [3. srsRAN_Project](#3-srsran_project)
       - [PHY testvectors](#phy-testvectors)
-- [Configuration](#configuration)
-  * [1. Open5GS config file](#1-open5gs-config-file)
-  * [add subscriber on Open5GS WebUI](#add-subscriber-on-open5gs-webui)
-  * [2. gNB](#2-gnb)
-- [Running the network](#running-the-network)
-    + [0. run performance mode](#0-run-performance-mode)
-    + [1. run open5gs](#1-run-open5gs)
-      - [Kill old process](#kill-old-process)
-      - [Set up TUN device (not persist after reboot)](#set-up-tun-device-not-persist-after-reboot-1)
-      - [run open5gs](#run-open5gs)
-      - [result](#result)
-    + [(optional) Open5GS WebUI](#optional-open5gs-webui)
-    + [2. Run gnb](#2-run-gnb)
 
 <!-- tocstop -->
 
@@ -96,7 +84,6 @@ and test successful of ccache
 
 ### 1. Open5GS (from source)
 following
-- https://open5gs.org/open5gs/docs/guide/01-quickstart/
 - https://open5gs.org/open5gs/docs/guide/02-building-open5gs-from-sources/
 - https://open5gs.org/open5gs/docs/platform/01-debian-ubuntu/
 
@@ -164,6 +151,97 @@ cd build
 ninja install
 cd ../
 ```
+in case `meson test -v` are not succesful \
+from: https://open5gs.org/open5gs/docs/troubleshoot/02-now-in-github-issues/ \
+make sure MongoDB server daemon is running.
+- `find` if it follow any subscriber, then `drop`, and check with `find` which should show an empty list
+```
+>> mongosh
+Current Mongosh Log ID: 6620bc6f0803e8e0fbc934dc
+Connecting to:    mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.2.4
+Using MongoDB:    6.0.14
+Using Mongosh:    2.2.4
+
+For mongosh info see: https://docs.mongodb.com/mongodb-shell/
+
+
+To help improve our products, anonymous usage data is collected and sent to MongoDB periodically (https://www.mongodb.com/legal/privacy-policy).
+You can opt-out by running the disableTelemetry() command.
+
+------
+   The server generated these startup warnings when booting
+   2024-04-18T11:47:47.325+07:00: Using the XFS filesystem is strongly recommended with the WiredTiger storage engine. See http://dochub.mongodb.org/core/prodnotes-filesystem
+   2024-04-18T11:47:47.731+07:00: Access control is not enabled for the database. Read and write access to data and configuration is unrestricted
+   2024-04-18T11:47:47.731+07:00: vm.max_map_count is too low
+------
+
+test> use open5gs
+switched to db open5gs
+open5gs> db.subscribers.find()
+[
+  {
+    _id: ObjectId('6620858b38c7291c205c190b'),
+    ambr: { downlink: { value: 1, unit: 3 }, uplink: { value: 1, unit: 3 } },
+    schema_version: 1,
+    msisdn: [],
+    imeisv: [],
+    mme_host: [],
+    mme_realm: [],
+    purge_flag: [],
+    access_restriction_data: 32,
+    subscriber_status: 0,
+    operator_determined_barring: 0,
+    network_access_mode: 0,
+    subscribed_rau_tau_timer: 12,
+    imsi: '999700000062713',
+    security: {
+      k: '96E5235D7BD18E48BEF1B85521383C4E',
+      amf: '8000',
+      op: null,
+      opc: 'B1C0A05123C419D615B71EC0F8CE13AB'
+    },
+    slice: [
+      {
+        _id: ObjectId('6620858b38c7291c205c190c'),
+        sst: 1,
+        default_indicator: true,
+        session: [
+          {
+            qos: {
+              arp: {
+                priority_level: 8,
+                pre_emption_capability: 1,
+                pre_emption_vulnerability: 1
+              },
+              index: 9
+            },
+            ambr: {
+              downlink: { value: 1, unit: 3 },
+              uplink: { value: 1, unit: 3 }
+            },
+            _id: ObjectId('6620858b38c7291c205c190d'),
+            name: 'srsapn',
+            type: 3,
+            pcc_rule: []
+          }
+        ]
+      }
+    ],
+    __v: 0
+  }
+]
+open5gs> db.subscribers.drop()
+true
+open5gs> db.subscibers.find()
+
+```
+kill all processes, and `pkill` any `open5gs-*` that is showing, until nothing is on the screen
+```
+ps -ef | grep open5gs
+sudo pkill -9 open5gs-*
+```
+and try `meson test -v` again. (can compared result with [testlog.txt](https://github.com/pchat-imm/o-ran-e2-kpm/files/15020709/testlog.txt))
+
 
 #### Building the WebUI of Open5GS
 ```
@@ -190,54 +268,33 @@ run WebUI as an npm script
 ```
 npm run dev
 ```
-Server listening
-**@1mm - haven't done this yet!!!**
+#### (!important) Adding a route for the UE to be able to connect to internet from open5gs
+following: https://open5gs.org/open5gs/docs/guide/02-building-open5gs-from-sources/
+- enable IP forwarding and add NAT rule (**important! or UE cannot connect internet**)
+```
+### Enable IPv4/IPv6 Forwarding
+$ sudo sysctl -w net.ipv4.ip_forward=1
+$ sudo sysctl -w net.ipv6.conf.all.forwarding=1
 
-for adding the route for the UE to have WAN connectivity following: https://open5gs.org/open5gs/docs/guide/02-building-open5gs-from-sources/
-**@1mm - already did, add info!!!**
-
-#### Re-install with updated source code
+### Add NAT Rule
+$ sudo iptables -t nat -A POSTROUTING -s 10.45.0.0/16 ! -o ogstun -j MASQUERADE
+$ sudo ip6tables -t nat -A POSTROUTING -s 2001:db8:cafe::/48 ! -o ogstun -j MASQUERADE
 ```
-cd open5gs
-git pull ## Update the Open5GS source
+- configure firewall, as some defualt Ubuntu enable firewall rules to block traffic
 ```
+$ sudo ufw status
+Status: active
+$ sudo ufw disable
+Firewall stopped and disabled on system startup
+$ sudo ufw status
+Status: inactive
 ```
-meson subprojects update ## Update all subprojects
-Updating libtins...
-  -> Not used.
-Updating usrsctp...
-  -> Not used.
-Updating freeDiameter...
-  -> 20196a2 (HEAD -> r1.5.0, origin/r1.5.0) fix extensions/rt_default/meson.build [Sukchan Lee]
-Updating prometheus-client-c...
-  -> a58ba25 (HEAD -> open5gs, origin/open5gs) Merge pull request #2 from osmith42/open5gs [Sukchan Lee]
+- optionally, may consifer the setting below for security purpose ((**important! or else UE will lose connection quickly as too much traffic coming to the open5GS**))
 ```
-to compile with meson
+### Prevent UE's from connecting to the host on which UPF is running
+$ sudo iptables -I INPUT -s 10.45.0.0/16 -j DROP
+$ sudo ip6tables -I INPUT -s 2001:db8:cafe::/48 -j DROP
 ```
-ninja -C build
-```
-check whether the compilation is correct
-```
-cd build
-meson test -v
-```
-if test turn `ok:4, failed: 9`, see the **troubleshooting section** <br />
-then install open5GS without making any configuration file changes
-```
-ninja install
-```
-install open5GS and initialize configuration files
-```
-rm -Rf ../install
-ninja install
-```
-
-
-
-
-
-
-
 
 ### 2. USRP
 ### 2.1 UHD driver
@@ -562,9 +619,6 @@ Done!
 ```
 </details>
 
-#### Thread priority scheduling
-[ ] add info here (from: https://kb.ettus.com/Building_and_Installing_the_USRP_Open-Source_Toolchain_(UHD_and_GNU_Radio)_on_Linux)
-
 ### 3. srsRAN_Project
 from this link: https://docs.srsran.com/projects/project/en/latest/user_manuals/source/installation.html
 
@@ -594,23 +648,196 @@ option(USE_PHY_TESTVECTORS   "Enable testvector PHY tests"              ON)
 ```
 - then rebuild the srsRAN_Project
 
+### 4. SIM card configuration
+Download pySim :
+```
+git clone https://github.com/osmocom/pysim
+cd pysim
+sudo apt-get install --no-install-recommends \
+    pcscd libpcsclite-dev \
+    python3 \
+    python3-setuptools \
+    python3-pyscard \
+    python3-pip
+pip3 install -r requirements.txt
+```
+enter the pysim directory
+```
+cd pysim
+```
+check the current ISIM config
+```
+./pySim-read.py -p0
+```
+for adding subscriber via mongoDB, need to install `open5gs-dbctl`
+```
+curl https://raw.githubusercontent.com/open5gs/open5gs/main/misc/db/open5gs-dbctl > ./open5gs-dbctl
+chmod +x ./open5gs-dbctl
+./open5gs-dbctl help
+```
 
 # Configuration
-## 1. Open5GS config file 
-as we will run `open5gs/build/configs/sample.yaml`, we will config here.
-- change `*open5gs* (amf) -> ngap: ip address` to match `*gnb* (amf): addr`, which in this case is **`127.0.1.100`**
-- add `tac: 7` 
-we will use `plmn_id: 00101` as it will allow roaming, and make the UE be able to connect to internet (the default `99970` will result in ip addres `192.168.x.x` which is a private ip address)
-- change `plmn_id -> mcc: 001, mnc: 01` at `(test) and (amf) -> guami, tai, plmn_support`
+### 1. ISIM and SUCI configuration
+to roaming, we need to config `MCC, MNC, IMSI` to have `plmn_id:00101` or `plmn_id:90170`\
+reconfig the isim
+```
+cd pysim
 
-**open5gs - sample.yaml** 
+## check current sim config
+./pySim-read.py -p0
+
+## config new
+./pySim-prog.py -p0 -s <ICCID> --mcc=<MCC> --mnc=<MNC> -a <ADM-KEY> --imsi=<IMSI> -k <KI> --opc=<OPC>
+```
+ this is what we changed, be careful, **after 3 wrong `ADM-KEY` attempts, the SIM will be blocked and cannot be rewritten again.**
+```
+./pySim-prog.py -p0 -s 8988211000000627136 --mcc=001 --mnc=01 -a 73947583 --imsi=001010000062713 -k 96E5235D7BD18E48BEF1B85521383C4E --opc=B1C0A05123C419D615B71EC0F8CE13AB
+
+./pySim-prog.py -p0 -s 8988211000000627144 --mcc=901 --mnc=70 -a 76782966 --imsi=901700000062714 -k DF8CBC862DB172C13CF09C37D7077009 --opc=0357A1719313FE31EA8112131810C98F
+```
+result of config
+```
+./pySim-prog.py -p0 -s 8988211000000627144 --mcc=901 --mnc=70 -a 76782966 --imsi=901700000062714 -k DF8CBC862DB172C13CF09C37D7077009 --opc=0357A1719313FE31EA8112131810C98F
+Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.
+Using reader PCSC[Alcor Micro AU9540 00 00]
+Ready for Programming: Insert card now (or CTRL-C to cancel)
+Autodetected card type: sysmoISIM-SJA2
+Generated card parameters :
+ > Name     : Magic
+ > SMSP     : e1ffffffffffffffffffffffff0581005155f5ffffffffffff000000
+ > ICCID    : 8988211000000627144
+ > MCC/MNC  : 901/70
+ > IMSI     : 901700000062714
+ > Ki       : DF8CBC862DB172C13CF09C37D7077009
+ > OPC      : 0357A1719313FE31EA8112131810C98F
+ > ACC      : None
+ > ADM1(hex): 3736373832393636
+ > OPMODE   : None
+Programming ...
+Warning: Programming of the ICCID is not implemented for this type of card.
+Programming successful: Remove card from reader
+```
+add script in `pysim/script/srsran.script` to deactivate service 124 and 125
+- the script enter `pyshell`
+- `verify_ADM`, if correct, returns nothing. If incorrect, **after 3 wrong attempts the SIM will be blocked and cannot be rewritten again.**
+- then deactivate **UST service 124 and 125**
+```
+# script to be used with pySim-shell.py which is part of the Osmocom pysim package,
+# found at https://osmocom.org/projects/pysim/wiki
+set echo true
+
+# this script will deactivate all 5G related services and files.  This can be used
+# in case you do not wish to use any 5G services, or you do not wish to configure
+# the 5G specific files on the USIM card.  The card will then behave like a 3G USIM
+# without any 5G capability, using the default fall-back mechanisms specified by 3GPP.
+
+# TODO: add your card-specific ADM pin at the end of the verify_adm line below
+verify_adm 76782966
+# Key Provisioning
+select MF
+select ADF.USIM 
+select DF.5GS 
+select EF.SUCI_Calc_Info 
+update_binary_decoded '{ "prot_scheme_id_list": [ {"priority": 0, "identifier": 2, "key_index": 1}, {"priority": 1, "identifier": 1, "key_index": 2}, {"priority": 2, "identifier": 0, "key_index": 0}], "hnet_pubkey_list": [ {"hnet_pubkey_identifier": 27, "hnet_pubkey": "0272DA71976234CE833A6907425867B82E074D44EF907DFB4B3E21C1C2256EBCD1"}, {"hnet_pubkey_identifier": 30, "hnet_pubkey": "5A8D38864820197C3394B92613B20B91633CBD897119273BF8E4A6F4EEC0A650"}]}'
+
+
+# Routing Indicator
+select MF
+select ADF.USIM 
+select DF.5GS 
+select EF.Routing_Indicator
+update_binary 0071ffff
+
+# Service Table
+select MF
+select ADF.USIM 
+select EF.UST 
+ust_service_deactivate 124
+ust_service_deactivate 125
+```
+- run the above script to deactivate service 124 and 125
+```
+./pySim-shell.py -p0 --script ./scripts/srsran.script
+```
+- check that the services are no longer activate
+```
+./pySim-read.py -p0
+```
+### 2. Add subscriber
+### 2.1 Add via WebUI Open5GS
+```
+## go to webui
+cd webui
+
+## run command
+npm run dev
+```
+go to `localhost:9999` or `127.0.0.1:9999` to add subscriber
+```
+username: admin
+password: 1423
+```
+information required include
+```
+## subscriber configuration
+IMSI:    901700000062714
+K:       DF8CBC862DB172C13CF09C37D7077009
+AMF:     8000
+OPc:     0357A1719313FE31EA8112131810C98F
+
+## session configuration
+DNN/APN: internet
+Type:    IPv4
+```
+_the key of this configuration is_
+1. IMSI after set PLMN to `90170...` or `00101...`
+2. K and OPc need to be correct
+3. **APN need to match with UE config**, or else UE cannot access internet
+4. **Type must be `IPv4` only**.
+
+### 2.2 Add to MongodB database 
+using open5gs-dbtcl
+```
+./open5gs-dbctl add 901700000062714 DF8CBC862DB172C13CF09C37D7077009 0357A1719313FE31EA8112131810C98F
+```
+if you already add on `localhost:9999` which is open5gs/webui, result will show
+```
+MongoServerError: E11000 duplicate key error collection: open5gs.subscribers index: imsi_1 dup key: { imsi: "001010000062713" }s
+```
+
+### 3. Config Open5GS
+The Open5GS 5G SA Core contains the following functions:
+```
+    NRF - NF Repository Function
+    SCP - Service Communication Proxy
+    SEPP - Security Edge Protection Proxy
+    AMF - Access and Mobility Management Function
+    SMF - Session Management Function
+    UPF - User Plane Function
+    AUSF - Authentication Server Function
+    UDM - Unified Data Management
+    UDR - Unified Data Repository
+    PCF - Policy and Charging Function
+    NSSF - Network Slice Selection Function
+    BSF - Binding Support Function
+```
+The configuration is in `sample.yaml`. And the code `./build/test/apps/5gc` will run based on this config \
+The main modification: 
+1. plmn_id to match what we set in the SIM
 ```
 test:
   serving:
     - plmn_id:
-        mcc: 001
-        mnc: 01
-
+        mcc: 901
+        mnc: 70
+```
+2. no sepp service
+3. [optional] mme is for config 4G
+4. in `amf` section
+4.1. make sure `ngap address` is matched with `amf address` in _gnb_config_
+4.2. make sure `PLMN` value is consistent across sections `guami`, `tai`, and `plamn_support`
+4.3 set `tac: 7` in `tai`
+```
 amf:
   sbi:
     server:
@@ -621,28 +848,27 @@ amf:
         - uri: http://127.0.0.200:7777
   ngap:
     server:
-      # - address: 127.0.0.5
-      - address: 127.0.1.100    
+      - address: 127.0.0.2
   metrics:
     server:
       - address: 127.0.0.5
         port: 9090
   guami:
     - plmn_id:
-        mcc: 001
-        mnc: 01
+        mcc: 901
+        mnc: 70
       amf_id:
         region: 2
         set: 1
   tai:
     - plmn_id:
-        mcc: 001
-        mnc: 01
+        mcc: 901
+        mnc: 70
       tac: 7
   plmn_support:
     - plmn_id:
-        mcc: 001
-        mnc: 01
+        mcc: 901
+        mnc: 70
       s_nssai:
         - sst: 1
   security:
@@ -655,468 +881,440 @@ amf:
     t3512:
       value: 540     # 9 mintues * 60 = 540 seconds
 ```
-## add subscriber on Open5GS WebUI
-open and run open5gs webui
+5. in `upf` section, make sure `gtpu address` is matched with `amf address` in _gnb_config_
 ```
-cd open5gs/webui
-npm run dev
+upf:
+  pfcp:
+    server:
+      - address: 127.0.0.7
+  gtpu:
+    server:
+      - address: 127.0.0.2 
+  session:
+    - subnet: 10.45.0.0/16
+      gateway: 10.45.0.1
+    - subnet: 2001:db8:cafe::/48
+      gateway: 2001:db8:cafe::1
+  metrics:
+    server:
+      - address: 127.0.0.7
+        port: 9090
 ```
-enter website `localhost:9999`
-```
-Username: admin
-Password: 1423
-```
-- need IMSI, Subscriber Key (K), Operator Key (OPc)
-- APN: srsapn, Type: IPV4 (IPv4 only! not IPv4v6)
 
-<details>
-  <summary> example of config </summary>
-![Screenshot from 2024-04-18 10-46-23](https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/4579c23d-4378-4e4d-8d33-58dba52935dd)
-</details>
-
-## 2. gNB 
-we will config `srsRAN_Project/build/apps/gnb` 
-- match the `amf: addr` with open5GS, and make `amf: bind_addr` to match the subnet of amf addr
-- `cell cfg` in `plmn`
+### 4. Config gNB
+The configuration is in `/srsRAN_Project/build/apps/gnb`.
+1. **make sure `amf adress` is match with `open5gs/amf/npgap address` and `open5gs/upf/gtpu address`**
+2. `amf bind_addr` is in the same network with `amf_address`
+3. include `cu_cp/ inactivity time` to make UE has enough time to properly config to connect to the network
+4. `ru_sdr` dont include `clock` and `sync` as we don't have external clock
+5. in `cell_cfg`
+5.1 set `dl_arfcn: 627340` 
+5.2 set `band: 78`
+**5.3 make sure `plmn` match with SIM config**
+**5.4 `tac: 7` **
 ```
 amf:
-  addr: 127.0.1.100                                                 # The address or hostname of the AMF.
-  bind_addr: 127.0.0.1                                            # A local IP that the gNB binds to for>
+  addr: 127.0.0.2                                               # The address or hostname of the AMF.
+  bind_addr: 127.0.0.1                                            # A local IP that the gNB binds to for traffic from the AMF.
+
+cu_cp:
+  inactivity_timer: 7200                                        # allow UE to have enough time to properly config to connect to the internet
 
 ru_sdr:
-  device_driver: uhd                                              # The RF driver name.
-  device_args: type=b200,num_recv_frames=64,num_send_frames=64    # Optionally pass arguments to the selected RF driver.
-  # clock:                # Specify the clock source used by the RF
-  # sync:               # Specify the sync source used by the RF
-  srate: 23.04                                                    # RF sample rate might need to be adjusted according to selected bandwidth.
-  otw_format: sc12  
-  tx_gain: 80                                                     # Transmit gain of the RF might need to adjusted to the given situation.
-  rx_gain: 40                                                     # Receive gain of the RF might need to adjusted to the given situation.
+  device_driver: uhd                                            # The RF driver name.
+  device_args: type=b200,num_recv_frames=64,num_send_frames=64  # Optionally pass arguments to the selected RF driver.
+  # clock: internal                                             # Specify the clock source used by the RF.
+  # sync: internal                                              # Specify the sync source used by the RF.
+  srate: 23.04                                                  # RF sample rate might need to be adjusted according to selected bandwidth.
+  otw_format: sc12
+  tx_gain: 89                                                  # Transmit gain of the RF might need to adjusted to the given situation.
+  rx_gain: 60                                                   # Receive gain of the RF might need to adjusted to the given situation.
 
 cell_cfg:
   dl_arfcn: 627340                                                # ARFCN of the downlink carrier (center frequency).
   band: 78                                                        # The NR band.
   channel_bandwidth_MHz: 20                                       # Bandwith in MHz. Number of PRBs will be automatically derived.
   common_scs: 30                                                  # Subcarrier spacing in kHz used for data.
-  plmn: "00101"                                                   # PLMN broadcasted by the gNB.
+  plmn: "90170"                                                   # PLMN broadcasted by the gNB.
   tac: 7                                                          # Tracking area code (needs to match the core configuration).
   pci: 1                                                          # Physical cell ID.
 
 log:
   filename: /tmp/gnb.log                                          # Path of the log file.
-  all_level: warning                                                 # Logging level applied to all layers. 
+  all_level: debug                                             # Logging level applied to all layers.
 
 pcap:
-  mac_enable: false                                               # Set to true to enable MAC-layer PCAPs.
+  mac_enable: true                                               # Set to true to enable MAC-layer PCAPs.
   mac_filename: /tmp/gnb_mac.pcap                                 # Path where the MAC PCAP is stored.
-  ngap_enable: false                                              # Set to true to enable NGAP PCAPs.
+  ngap_enable: true                                              # Set to true to enable NGAP PCAPs.
   ngap_filename: /tmp/gnb_ngap.pcap                               # Path where the NGAP PCAP is stored.
 ```
 
+# Run system
+**diagram of connected equipments**
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/e0d094d6-7617-4dc1-82a7-a9bffb90a727" width="50%" height="auto">
 
-# Running the network
-in the following order
-0. run performance mode
-1. open5GS
-2. gNB
+**flowchart to start system**
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/cae30856-22ab-4880-99a2-41fffe8b8ea9" width="50%" height="auto">
 
-### 0. run performance mode
-from: https://docs.srsran.com/projects/project/en/latest/user_manuals/source/running.html
-- The CPU governor of the PC should be set to performance mode to allow for maximum compute power and throughput. Config for Ubuntu
-```
-echo "performance" | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
-```
-- then config in the srsran script
-```
->> cd o-ran-e2-kpm/srsRAN_Project
->> sudo ./scripts/srsran_performance 
+### 1. Start new network
+the WiFi we have is had additional firewall configuration that does not allow to establish 5G Private Network. Therefore we insert operator SIM card to the CPE
 
-Would you like to set the CPU governor to performance: [Y/n]: y
-Scaling governor set to performance
-Would you like to disable KMS polling: [Y/n]: y
-Disabled DRM KMS polling
-Would you like to tweak the network buffer sizes: [Y/n]: y
-net.core.wmem_max = 33554432
-net.core.rmem_max = 33554432
-net.core.wmem_default = 33554432
-net.core.rmem_default = 33554432
-Tweaked network buffer sizes
+### 2. Connect laptop to the new network
+### 3. Start open5GS
+enable TUN device (not persistence after boot)
 ```
-### 1. run open5gs
-#### Kill old process
-in case the device is busy
-```
-sudo pkill -9 open5gs*
-```
-#### Set up TUN device (not persist after reboot)
-create TUN device with the interface name `ogstun`
-```
-sudo ip tuntap add name ogstun mode tun
-sudo ip addr add 10.45.0.1/16 dev ogstun
-sudo ip addr add 2001:db8:cafe::1/48 dev ogstun
-sudo ip link set ogstun up
-```
-result should show as
-```
->> ifconfig
-br-4d4aa4c50059: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        inet 172.19.1.1  netmask 255.255.255.0  broadcast 172.19.1.255
-        ether 02:42:2f:28:51:6f  txqueuelen 0  (Ethernet)
-        RX packets 0  bytes 0 (0.0 B)
-        RX errors 0  dropped 0  overruns 0  frame 0
-        TX packets 0  bytes 0 (0.0 B)
-        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+cd open5gs
 
-br-98a60bc60f67: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        inet 10.53.1.1  netmask 255.255.255.0  broadcast 10.53.1.255
-        ether 02:42:98:f6:11:c4  txqueuelen 0  (Ethernet)
-        RX packets 0  bytes 0 (0.0 B)
-        RX errors 0  dropped 0  overruns 0  frame 0
-        TX packets 0  bytes 0 (0.0 B)
-        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
-
-docker0: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        inet 172.17.0.1  netmask 255.255.0.0  broadcast 172.17.255.255
-        ether 02:42:b9:d7:bd:60  txqueuelen 0  (Ethernet)
-        RX packets 0  bytes 0 (0.0 B)
-        RX errors 0  dropped 0  overruns 0  frame 0
-        TX packets 0  bytes 0 (0.0 B)
-        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
-
-enp0s31f6: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        ether 38:f3:ab:48:87:a1  txqueuelen 1000  (Ethernet)
-        RX packets 0  bytes 0 (0.0 B)
-        RX errors 0  dropped 0  overruns 0  frame 0
-        TX packets 0  bytes 0 (0.0 B)
-        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
-        device interrupt 16  memory 0xae500000-ae520000  
-
-lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
-        inet 127.0.0.1  netmask 255.0.0.0
-        inet6 ::1  prefixlen 128  scopeid 0x10<host>
-        loop  txqueuelen 1000  (Local Loopback)
-        RX packets 289068  bytes 82786308 (82.7 MB)
-        RX errors 0  dropped 0  overruns 0  frame 0
-        TX packets 289068  bytes 82786308 (82.7 MB)
-        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
-
+sudo ./misc/netconf.sh 
+Cannot find device "ogstun2"
+Cannot find device "ogstun2"
+Cannot find device "ogstun3"
+Cannot find device "ogstun3"
+```
+check ifconfig of `ogstun`
+```
+ifconfig ogstun
 ogstun: flags=4241<UP,POINTOPOINT,NOARP,MULTICAST>  mtu 1500
         inet 10.45.0.1  netmask 255.255.0.0  destination 10.45.0.1
         inet6 2001:db8:cafe::1  prefixlen 48  scopeid 0x0<global>
         unspec 00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00  txqueuelen 500  (UNSPEC)
-        RX packets 892  bytes 25416 (25.4 KB)
+        RX packets 0  bytes 0 (0.0 B)
         RX errors 0  dropped 0  overruns 0  frame 0
-        TX packets 982  bytes 33768 (33.7 KB)
+        TX packets 0  bytes 0 (0.0 B)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
-
-wlp9s0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
-        inet 10.221.42.126  netmask 255.255.248.0  broadcast 10.221.47.255
-        inet6 fe80::41fe:86f6:3153:12c1  prefixlen 64  scopeid 0x20<link>
-        ether c0:3c:59:6e:c0:b7  txqueuelen 1000  (Ethernet)
-        RX packets 59048  bytes 42362156 (42.3 MB)
-        RX errors 0  dropped 0  overruns 0  frame 0
-        TX packets 37758  bytes 11428278 (11.4 MB)
-        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
-
->> route -n
-Kernel IP routing table
-Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
-0.0.0.0         10.221.40.1     0.0.0.0         UG    600    0        0 wlp9s0
-10.45.0.0       10.53.1.2       255.255.0.0     UG    0      0        0 br-98a60bc60f67
-10.45.0.0       0.0.0.0         255.255.0.0     U     0      0        0 ogstun
-10.53.1.0       0.0.0.0         255.255.255.0   U     0      0        0 br-98a60bc60f67
-10.221.40.0     0.0.0.0         255.255.248.0   U     600    0        0 wlp9s0
-169.254.0.0     0.0.0.0         255.255.0.0     U     1000   0        0 ogstun
-172.17.0.0      0.0.0.0         255.255.0.0     U     0      0        0 docker0
-172.19.1.0      0.0.0.0         255.255.255.0   U     0      0        0 br-4d4aa4c50059
 ```
-#### run open5gs
+enable IP forwarding and NAT rule
 ```
-cd open5gs
-./build/tests/app/5gc
+### Enable IPv4/IPv6 Forwarding
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo sysctl -w net.ipv6.conf.all.forwarding=1
+
+### Add NAT Rule
+sudo iptables -t nat -A POSTROUTING -s 10.45.0.0/16 ! -o ogstun -j MASQUERADE
+sudo ip6tables -t nat -A POSTROUTING -s 2001:db8:cafe::/48 ! -o ogstun -j MASQUERADE
 ```
-#### result
-you can see it run every service except seppd
-<details>  
-  <summary> successful open5gs </summary>
+check IP table and NAT
+```
+>> sudo iptables -L -t nat
+Chain PREROUTING (policy ACCEPT)
+target     prot opt source               destination         
+DOCKER     all  --  anywhere             anywhere             ADDRTYPE match dst-type LOCAL
+
+Chain INPUT (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain OUTPUT (policy ACCEPT)
+target     prot opt source               destination         
+DOCKER     all  --  anywhere            !localhost/8          ADDRTYPE match dst-type LOCAL
+
+Chain POSTROUTING (policy ACCEPT)
+target     prot opt source               destination         
+MASQUERADE  all  --  172.17.0.0/16        anywhere            
+MASQUERADE  all  --  10.53.1.0/24         anywhere            
+MASQUERADE  all  --  172.19.1.0/24        anywhere            
+MASQUERADE  all  --  10.45.0.0/16         anywhere            
+
+Chain DOCKER (2 references)
+target     prot opt source               destination         
+RETURN     all  --  anywhere             anywhere            
+RETURN     all  --  anywhere             anywhere            
+RETURN     all  --  anywhere             anywhere            
+```
+configure firewall, as some defualt Ubuntu enable firewall rules to block traffic
+```
+>> sudo ufw status
+Status: inactive
+```
+add security
+```
+### Prevent UE's from connecting to the host on which UPF is running
+sudo iptables -I INPUT -s 10.45.0.0/16 -j DROP
+sudo ip6tables -I INPUT -s 2001:db8:cafe::/48 -j DROP
+```
+start Open5GS Service `5gc` which run on configuration in `sample.yml`
+```
+sudo ./build/tests/app/5gc
+```
+check all open5gs services are running
+```
+ps aux | grep open5gs
+sudo netstat -tupln | grep open5gs
+```
+### 4. Start gNB
+check uhd device is connected
+```
+>> uhd_find_devices 
+[INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
+--------------------------------------------------
+-- UHD Device 0
+--------------------------------------------------
+Device Address:
+    serial: 326C096
+    name: MyB210
+    product: B210
+    type: b200
+```
+run performance script
+```
+cd srsRAN_Project/script
+./script/srsran_performance
+```
+start gNB with config file
+```
+cd build/apps/gnb/
+sudo ./gnb -c gnb_fllay.yml 
+```
+if existed gNB is persisted, kill it
+```
+sudo netstat -tupln | grep gnb
+sudo kill -9 <pid>
+```
+### 5. Start and connect UE to the System
+for ZLTX CPE, go to `192.168.0.1` with `admin/admin`
+- [ ] set network mode to `SA/NSA`
+- [ ] config `APN` to match APN in subscriber_list -> then check APN information
+- [ ] enable `roaming`
+- [ ] toggle `NAT` rule again, so that the UE can connect to internet
+other things to try
+- [ ] disable VoLTE and/or VoNR
+
+NAT rule
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/5fa394f7-aa12-47fe-8811-7d91a0af7aca" width="50%" height="auto">
+
+
+# Result
+_tested scenario_
+1. speedtest (gNB trace, and UE speedtest)
+2. IPerf to specified server
+3. youtube watching
+
+speedtest with UE in low data mode
+- gNB trace 
+```
+          |--------------------DL---------------------|-------------------UL------------------------------
+ pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
+   1 4616 |  15   1   28   631k  155    0   0%      0 |  24.5   27   2.2M  100   22  18%      0   0us   27
+   1 4616 |  15   1   28   2.0M  183    1   0%   245k |  25.1   26   1.5M   89   20  18%      0   0us   38
+   1 4616 |  15   1   28    29M  924    1   0%      0 |  23.0   26   1.1M   53   49  48%      0   0us   27
+   1 4616 |  15   1   27    37M 1159    5   0%   964k |  20.5   25   1.2M   73  104  58%  1.04k   0us   27
+   1 4616 |  15   1   28    39M 1214    1   0%   1.7M |  19.7   24   1.4M   81   70  46%    276   0us   38
+   1 4616 |  15   1   28    41M 1268    3   0%  1.45M |  20.3   24   1.4M   98  108  52%  2.01k   0us   27
+   1 4616 |  15   1   26    34M 1138   36   3%  2.05M |  19.8   25   2.9M  142  111  43%  1.45k   0us   38
+   1 4616 |  15   1   21    30M 1367   33   2%  3.89M |  19.8   23   1.0M   99  116  53%    535   0us   27
+   1 4616 |  15   1   20    28M 1390   10   0%  4.15M |  20.8   24   872k   58   86  59%    384   0us   30
+   1 4616 |  15   1   22    32M 1393    7   0%  3.98M |  20.8   25   884k   60   91  60%  2.81k   0us   30
+   1 4616 |  15   1   22    33M 1383   17   1%  3.49M |  21.4   24   1.0M   85  111  56%  5.45k   0us   28
+```
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/eea38570-165f-4736-88ab-1d8f76ca1600"  width="20%" height="auto">
+
+- real-time spectrum analyzer, at center frequency 3410 MHz
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/d53f4437-ef0b-4c78-8787-ecf17ca343ca" width="30%" height="auto">
+
+speedtest with normal UE
+- gNB trace
+```
+   1 4616 |  15   1   28   635k  120    1   0%      0 |  24.5   28   1.6M   69   27  28%      0   0us   38
+   1 4616 |  15   1   28   143k  102    1   0%      0 |  25.5   28   2.0M   96   26  21%  2.01k   0us   38
+   1 4616 |  15   1   27   300k  125    1   0%      0 |  24.9   27   1.9M   97   34  25%      0   0us   27
+   1 4616 |  15   1   27   307k   87    0   0%      0 |  26.3   28   838k   51    9  15%      0   0us   38
+   1 4616 |  15   1   28    18M  620    2   0%      0 |  24.6   27   828k   41   35  46%  14.7k   0us   38
+   1 4616 |  15   1   28    43M 1335    0   0%  2.46M |  21.5   25   1.5M   85   71  45%  2.81k   0us   30
+   1 4616 |  15   1   28    45M 1395    5   0%  4.38M |  20.9   24   1.2M   94  108  53%    535   0us   38
+
+          |--------------------DL---------------------|-------------------UL------------------------------
+ pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
+   1 4616 |  15   1   28    46M 1398    2   0%  4.27M |  21.6   25   890k   50   79  61%      0   0us   38
+   1 4616 |  15   1   27    45M 1387   10   0%  5.75M |  20.9   26   2.8M  114   96  45%    745   0us   30
+   1 4616 |  15   1   27    44M 1391    9   0%  3.37M |  22.7   26   1.6M   88  142  61%  3.91k   0us   30
+   1 4616 |  15   1   27    41M 1276    7   0%   870k |  20.9   25   2.7M  116  110  48%  1.45k   0us   38
+   1 4616 |  15   1   28    41M 1262    3   0%  4.97M |  22.3   27   996k   48   98  67%      0   0us   28
+Late: 0; Underflow: 10; Overflow: 0;
+   1 4616 |  13   1   20    27M 1321   73   5%  5.23M |  16.4   25   1.6M   74  102  57%      0   0us   28
+   1 4616 |  13   1   16    21M 1389   11   0%  4.27M |  21.0   24   1.1M   60   91  60%      0   0us   38
+   1 4616 |  13   1   19    25M 1398    2   0%  1.69M |  21.2   25   968k   53  106  66%     10   0us   27
+   1 4616 |  13   1   21    30M 1398    1   0%  1.86M |  19.9   25   2.5M  120  139  53%    384   0us   29
+   1 4616 |  13   1   24    37M 1399    1   0%  4.16M |  22.7   25   1.1M   90  122  57%  1.04k   0us   29
+Late: 0; Underflow: 1; Overflow: 0;
+   1 4616 |  15   1   25    39M 1385   15   1%  4.06M |  22.8   26   800k   76  125  62%  1.45k   0us   38
+
+          |--------------------DL---------------------|-------------------UL------------------------------
+ pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
+   1 4616 |  15   1   28    45M 1388   12   0%  3.56M |  21.2   25   1.1M   80  104  56%    102   0us   28
+   1 4616 |  15   1   28    46M 1394    0   0%   836k |  21.5   25   539k   30   44  59%  77.3k   0us   27
+   1 4616 |  15   1   28   7.4M  255    0   0%      0 |   n/a    0      0    0    0   0%  77.3k   0us   27
+   1 4616 |  12   1    0      0    0    0   0%      0 |   n/a   28      0    0    1 100%   300k   0us   23
+   1 461e | n/a   1    1   2.2k    4  113  96%     15 |  18.8   16    14k    2    0   0%   171k   0us   38
+```
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/01d08177-f29b-4edf-882c-54bda6ede55d" width="20%" height="auto">
+
+youtube watching (with auto resolution)
+```
+          |--------------------DL---------------------|-------------------UL------------------------------
+ pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
+   1 461e |  15   1   28    14k   19    0   0%      0 |  27.1   28   340k   42    2   4%      0   0us   38
+   1 461e |  15   1   28    26k   35    0   0%      0 |  26.3   28   841k   67    4   5%      0   0us   29
+   1 461e |  15   1   27    50k   66    0   0%      0 |  25.5   28   1.6M   70    7   9%      0   0us   27
+   1 461e |  15   1   28    49k   64    0   0%      0 |  25.0   28   1.4M   71   11  13%  7.59k   0us   38
+   1 461e |  15   1   28    64k   82    0   0%      0 |  24.0   28   1.7M   73   21  22%      0   0us   27
+   1 461e |  15   1   27    29k   36    0   0%      0 |  24.8   25   1.1M   49    4   7%  3.91k   0us   38
+   1 461e |  15   1   28    59k   77    0   0%      0 |  24.9   27   1.5M   79   17  17%      0   0us   30
+   1 461e |  15   1   28    49k   64    0   0%      0 |  25.5   28   764k   53    4   7%      0   0us   38
+   1 461e |  15   1   28    37k   50    0   0%      0 |  25.8   28   676k   52    5   8%  7.59k   0us   38
+   1 461e |  15   1   28    46k   59    0   0%      0 |  25.8   28   1.1M   64    6   8%      0   0us   38
+   1 461e |  15   1   28    17k   20    0   0%      0 |  25.9   28   406k   30    1   3%    745   0us   38
+```
+
+
+other result
+<details>
+  <summary>open5gs - gNB can connect, UE can connect</summary>
 
 ```
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:36.918: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:36.924: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:36.926: [sbi] INFO: nghttp2_server() [http://127.0.0.10]:7777 (../lib/sbi/nghttp2-server.c:414)
-04/23 10:24:36.926: [app] INFO: NRF initialize...done (../src/nrf/app.c:31)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:36.974: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:36.977: [sbi] INFO: nghttp2_server() [http://127.0.0.200]:7777 (../lib/sbi/nghttp2-server.c:414)
-04/23 10:24:36.977: [app] INFO: SCP initialize...done (../src/scp/app.c:31)
-04/23 10:24:36.978: [nrf] INFO: [032002c2-0121-41ef-8d3c-99795c2f27e3] NF registered [Heartbeat:10s] (../src/nrf/nf-sm.c:192)
-04/23 10:24:36.978: [sbi] INFO: [032002c2-0121-41ef-8d3c-99795c2f27e3] NF registered [Heartbeat:10s] (../lib/sbi/nf-sm.c:221)
-04/23 10:24:36.979: [nrf] INFO: [032095de-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979054+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:36.979: [nrf] INFO: [03209912-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979129+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:36.979: [nrf] INFO: [03209a0c-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979154+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:36.979: [nrf] INFO: [03209b6a-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979187+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:36.979: [nrf] INFO: [03209ff2-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979304+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:36.979: [sbi] INFO: [032095de-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979054+07:00 [duration:86400,validity:86399.999750,patch:43199.999875] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:36.979: [nrf] INFO: [0320a0d8-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979326+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:36.979: [nrf] INFO: [0320a27c-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979368+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:36.979: [nrf] INFO: [0320a3da-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979403+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:36.979: [nrf] INFO: [0320a4fc-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979432+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:36.979: [sbi] INFO: [03209912-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979129+07:00 [duration:86400,validity:86399.999570,patch:43199.999785] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:36.979: [sbi] INFO: [03209a0c-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979154+07:00 [duration:86400,validity:86399.999551,patch:43199.999775] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:36.979: [sbi] INFO: [03209b6a-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979187+07:00 [duration:86400,validity:86399.999571,patch:43199.999785] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:36.979: [sbi] INFO: [03209ff2-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979304+07:00 [duration:86400,validity:86399.999662,patch:43199.999831] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:36.979: [sbi] INFO: [0320a0d8-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979326+07:00 [duration:86400,validity:86399.999635,patch:43199.999817] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:36.979: [sbi] INFO: [0320a27c-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979368+07:00 [duration:86400,validity:86399.999631,patch:43199.999815] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:36.979: [sbi] INFO: [0320a3da-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979403+07:00 [duration:86400,validity:86399.999621,patch:43199.999810] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:36.979: [sbi] INFO: [0320a4fc-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:36.979432+07:00 [duration:86400,validity:86399.999525,patch:43199.999762] (../lib/sbi/nnrf-handler.c:813)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:37.029: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:37.051: [metrics] INFO: metrics_server() [http://127.0.0.7]:9090 (../lib/metrics/prometheus/context.c:299)
-04/23 10:24:37.051: [pfcp] INFO: pfcp_server() [127.0.0.7]:8805 (../lib/pfcp/path.c:30)
-04/23 10:24:37.051: [gtp] INFO: gtp_server() [127.0.0.7]:2152 (../lib/gtp/path.c:30)
-04/23 10:24:37.051: [app] INFO: UPF initialize...done (../src/upf/app.c:31)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:37.083: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:37.107: [metrics] INFO: metrics_server() [http://127.0.0.4]:9090 (../lib/metrics/prometheus/context.c:299)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:37.131: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:37.134: [metrics] INFO: metrics_server() [http://127.0.0.5]:9090 (../lib/metrics/prometheus/context.c:299)
-04/23 10:24:37.134: [sbi] INFO: NF Service [namf-comm] (../lib/sbi/context.c:1841)
-04/23 10:24:37.136: [sbi] INFO: nghttp2_server() [http://127.0.0.5]:7777 (../lib/sbi/nghttp2-server.c:414)
-04/23 10:24:37.139: [gtp] INFO: gtp_server() [127.0.0.4]:2123 (../lib/gtp/path.c:30)
-04/23 10:24:37.139: [gtp] INFO: gtp_server() [127.0.0.4]:2152 (../lib/gtp/path.c:30)
-04/23 10:24:37.139: [pfcp] INFO: pfcp_server() [127.0.0.4]:8805 (../lib/pfcp/path.c:30)
-04/23 10:24:37.139: [pfcp] INFO: ogs_pfcp_connect() [127.0.0.7]:8805 (../lib/pfcp/path.c:61)
-04/23 10:24:37.139: [pfcp] INFO: ogs_pfcp_connect() [127.0.0.4]:8805 (../lib/pfcp/path.c:61)
-04/23 10:24:37.139: [upf] INFO: PFCP associated [127.0.0.4]:8805 (../src/upf/pfcp-sm.c:184)
-04/23 10:24:37.139: [sbi] INFO: NF Service [nsmf-pdusession] (../lib/sbi/context.c:1841)
-04/23 10:24:37.140: [sbi] INFO: nghttp2_server() [http://127.0.0.4]:7777 (../lib/sbi/nghttp2-server.c:414)
-04/23 10:24:37.140: [app] INFO: SMF initialize...done (../src/smf/app.c:31)
-04/23 10:24:37.140: [smf] INFO: PFCP associated [127.0.0.7]:8805 (../src/smf/pfcp-sm.c:203)
-04/23 10:24:37.140: [amf] INFO: ngap_server() [127.0.1.100]:38412 (../src/amf/ngap-sctp.c:61)
-04/23 10:24:37.140: [nrf] INFO: [03339990-0121-41ef-8519-61a98e953d5c] NF registered [Heartbeat:10s] (../src/nrf/nf-sm.c:192)
-04/23 10:24:37.140: [sctp] INFO: AMF initialize...done (../src/amf/app.c:33)
-04/23 10:24:37.141: [sbi] INFO: (NRF-notify) NF registered [03339990-0121-41ef-8519-61a98e953d5c:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.141: [sbi] INFO: [SMF] (NRF-notify) NF Profile updated [03339990-0121-41ef-8519-61a98e953d5c:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.141: [sbi] INFO: [03339990-0121-41ef-8519-61a98e953d5c] NF registered [Heartbeat:10s] (../lib/sbi/nf-sm.c:221)
-04/23 10:24:37.141: [nrf] INFO: [03381858-0121-41ef-a12d-3729b7099375] NF registered [Heartbeat:10s] (../src/nrf/nf-sm.c:192)
-04/23 10:24:37.141: [sbi] INFO: (NRF-notify) NF registered [03381858-0121-41ef-a12d-3729b7099375:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.141: [sbi] INFO: [AMF] (NRF-notify) NF Profile updated [03381858-0121-41ef-a12d-3729b7099375:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.141: [nrf] INFO: [03396f32-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.141898+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.141: [nrf] INFO: [03397220-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.141972+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.141: [nrf] INFO: [03397324-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.141996+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.142: [sbi] INFO: [03381858-0121-41ef-a12d-3729b7099375] NF registered [Heartbeat:10s] (../lib/sbi/nf-sm.c:221)
-04/23 10:24:37.142: [nrf] INFO: [03397626-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142074+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.142: [nrf] INFO: [0339770c-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142096+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.142: [sbi] INFO: [03396f32-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.141898+07:00 [duration:86400,validity:86399.999658,patch:43199.999829] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.142: [nrf] INFO: [0339865c-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142489+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.142: [nrf] INFO: [03398882-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142544+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.142: [nrf] INFO: [0339895e-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142565+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.142: [sbi] INFO: [03397220-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.141972+07:00 [duration:86400,validity:86399.999353,patch:43199.999676] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.142: [nrf] INFO: [03398c4c-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142641+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.142: [nrf] INFO: [03398d28-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142662+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.142: [nrf] INFO: [033990ca-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142755+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.142: [nrf] INFO: [03399426-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142841+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.142: [sbi] INFO: [03397324-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.141996+07:00 [duration:86400,validity:86399.999090,patch:43199.999545] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.142: [sbi] INFO: [0339865c-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142489+07:00 [duration:86400,validity:86399.999519,patch:43199.999759] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.143: [sbi] INFO: [03397626-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142074+07:00 [duration:86400,validity:86399.998920,patch:43199.999460] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.143: [sbi] INFO: [03398882-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142544+07:00 [duration:86400,validity:86399.999331,patch:43199.999665] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.143: [sbi] INFO: [0339770c-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142096+07:00 [duration:86400,validity:86399.998785,patch:43199.999392] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.143: [sbi] INFO: [0339895e-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142565+07:00 [duration:86400,validity:86399.999204,patch:43199.999602] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.143: [sbi] INFO: [03398c4c-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142641+07:00 [duration:86400,validity:86399.999235,patch:43199.999617] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.143: [sbi] INFO: [03398d28-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142662+07:00 [duration:86400,validity:86399.999157,patch:43199.999578] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.143: [sbi] INFO: [033990ca-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142755+07:00 [duration:86400,validity:86399.999239,patch:43199.999619] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.143: [sbi] INFO: [03399426-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.142841+07:00 [duration:86400,validity:86399.999267,patch:43199.999633] (../lib/sbi/nnrf-handler.c:813)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:37.176: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:37.177: [sbi] INFO: NF Service [nausf-auth] (../lib/sbi/context.c:1841)
-04/23 10:24:37.177: [sbi] INFO: nghttp2_server() [http://127.0.0.11]:7777 (../lib/sbi/nghttp2-server.c:414)
-04/23 10:24:37.177: [app] INFO: AUSF initialize...done (../src/ausf/app.c:31)
-04/23 10:24:37.178: [nrf] INFO: [033ed3e6-0121-41ef-8e15-7727a445a9c2] NF registered [Heartbeat:10s] (../src/nrf/nf-sm.c:192)
-04/23 10:24:37.178: [sbi] INFO: (NRF-notify) NF registered [033ed3e6-0121-41ef-8e15-7727a445a9c2:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.178: [sbi] INFO: [AUSF] (NRF-notify) NF Profile updated [033ed3e6-0121-41ef-8e15-7727a445a9c2:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.178: [sbi] INFO: [033ed3e6-0121-41ef-8e15-7727a445a9c2] NF registered [Heartbeat:10s] (../lib/sbi/nf-sm.c:221)
-04/23 10:24:37.178: [sbi] INFO: (NRF-notify) NF registered [033ed3e6-0121-41ef-8e15-7727a445a9c2:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.178: [sbi] INFO: [AUSF] (NRF-notify) NF Profile updated [033ed3e6-0121-41ef-8e15-7727a445a9c2:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.178: [nrf] INFO: [033f1068-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.178795+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.178: [nrf] INFO: [033f14c8-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.178904+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.179: [sbi] INFO: [033f1068-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.178795+07:00 [duration:86400,validity:86399.999699,patch:43199.999849] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.179: [sbi] INFO: [033f14c8-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.178904+07:00 [duration:86400,validity:86399.999792,patch:43199.999896] (../lib/sbi/nnrf-handler.c:813)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:37.226: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:37.228: [sbi] INFO: NF Service [nudm-ueau] (../lib/sbi/context.c:1841)
-04/23 10:24:37.228: [sbi] INFO: NF Service [nudm-uecm] (../lib/sbi/context.c:1841)
-04/23 10:24:37.228: [sbi] INFO: NF Service [nudm-sdm] (../lib/sbi/context.c:1841)
-04/23 10:24:37.228: [sbi] INFO: nghttp2_server() [http://127.0.0.12]:7777 (../lib/sbi/nghttp2-server.c:414)
-04/23 10:24:37.228: [app] INFO: UDM initialize...done (../src/udm/app.c:31)
-04/23 10:24:37.228: [nrf] INFO: [03467f7e-0121-41ef-8c30-6f105c14bd93] NF registered [Heartbeat:10s] (../src/nrf/nf-sm.c:192)
-04/23 10:24:37.229: [sbi] INFO: (NRF-notify) NF registered [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.229: [sbi] INFO: [UDM] (NRF-notify) NF Profile updated [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.229: [sbi] INFO: (NRF-notify) NF registered [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.229: [sbi] INFO: [UDM] (NRF-notify) NF Profile updated [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.229: [sbi] INFO: (NRF-notify) NF registered [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.229: [sbi] INFO: [UDM] (NRF-notify) NF Profile updated [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.229: [sbi] WARNING: [UDM] (NRF-notify) NF has already been added [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1032)
-04/23 10:24:37.229: [sbi] INFO: [UDM] (NRF-notify) NF Profile updated [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.229: [sbi] WARNING: NF EndPoint(addr) updated [127.0.0.12:80] (../lib/sbi/context.c:2210)
-04/23 10:24:37.229: [sbi] WARNING: NF EndPoint(addr) updated [127.0.0.12:7777] (../lib/sbi/context.c:1946)
-04/23 10:24:37.229: [sbi] INFO: [03467f7e-0121-41ef-8c30-6f105c14bd93] NF registered [Heartbeat:10s] (../lib/sbi/nf-sm.c:221)
-04/23 10:24:37.229: [sbi] INFO: (NRF-notify) NF registered [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.229: [sbi] INFO: [UDM] (NRF-notify) NF Profile updated [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.229: [sbi] WARNING: [UDM] (NRF-notify) NF has already been added [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1032)
-04/23 10:24:37.229: [sbi] INFO: [UDM] (NRF-notify) NF Profile updated [03467f7e-0121-41ef-8c30-6f105c14bd93:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.229: [sbi] WARNING: NF EndPoint(addr) updated [127.0.0.12:80] (../lib/sbi/context.c:2210)
-04/23 10:24:37.229: [sbi] WARNING: NF EndPoint(addr) updated [127.0.0.12:7777] (../lib/sbi/context.c:1946)
-04/23 10:24:37.230: [nrf] INFO: [0346e234-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.230040+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.230: [nrf] INFO: [0346e662-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.230145+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.230: [sbi] INFO: [0346e234-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.230040+07:00 [duration:86400,validity:86399.999767,patch:43199.999883] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.230: [sbi] INFO: [0346e662-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.230145+07:00 [duration:86400,validity:86399.999805,patch:43199.999902] (../lib/sbi/nnrf-handler.c:813)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:37.280: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:37.281: [metrics] INFO: metrics_server() [http://127.0.0.13]:9090 (../lib/metrics/prometheus/context.c:299)
-04/23 10:24:37.283: [dbi] INFO: MongoDB URI: 'mongodb://localhost/open5gs' (../lib/dbi/ogs-mongoc.c:130)
-04/23 10:24:37.283: [sbi] INFO: NF Service [npcf-am-policy-control] (../lib/sbi/context.c:1841)
-04/23 10:24:37.283: [sbi] INFO: NF Service [npcf-smpolicycontrol] (../lib/sbi/context.c:1841)
-04/23 10:24:37.283: [sbi] INFO: NF Service [npcf-policyauthorization] (../lib/sbi/context.c:1841)
-04/23 10:24:37.283: [sbi] INFO: nghttp2_server() [http://127.0.0.13]:7777 (../lib/sbi/nghttp2-server.c:414)
-04/23 10:24:37.283: [app] INFO: PCF initialize...done (../src/pcf/app.c:31)
-04/23 10:24:37.284: [nrf] INFO: [034ec5e4-0121-41ef-8935-1d512b741043] NF registered [Heartbeat:10s] (../src/nrf/nf-sm.c:192)
-04/23 10:24:37.284: [sbi] INFO: (NRF-notify) NF registered [034ec5e4-0121-41ef-8935-1d512b741043:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.284: [sbi] INFO: [PCF] (NRF-notify) NF Profile updated [034ec5e4-0121-41ef-8935-1d512b741043:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.284: [sbi] INFO: [034ec5e4-0121-41ef-8935-1d512b741043] NF registered [Heartbeat:10s] (../lib/sbi/nf-sm.c:221)
-04/23 10:24:37.285: [sbi] INFO: (NRF-notify) NF registered [034ec5e4-0121-41ef-8935-1d512b741043:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.285: [sbi] INFO: [PCF] (NRF-notify) NF Profile updated [034ec5e4-0121-41ef-8935-1d512b741043:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.285: [sbi] INFO: (NRF-notify) NF registered [034ec5e4-0121-41ef-8935-1d512b741043:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.285: [sbi] INFO: [PCF] (NRF-notify) NF Profile updated [034ec5e4-0121-41ef-8935-1d512b741043:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.285: [nrf] INFO: [034f5306-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.285364+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.285: [nrf] INFO: [034f5af4-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.285562+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.285: [nrf] INFO: [034f5d10-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.285612+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.285: [sbi] INFO: [034f5306-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.285364+07:00 [duration:86400,validity:86399.999621,patch:43199.999810] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.285: [sbi] INFO: [034f5af4-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.285562+07:00 [duration:86400,validity:86399.999769,patch:43199.999884] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:37.285: [sbi] INFO: [034f5d10-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.285612+07:00 [duration:86400,validity:86399.999706,patch:43199.999853] (../lib/sbi/nnrf-handler.c:813)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:37.327: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:37.328: [sbi] INFO: NF Service [nnssf-nsselection] (../lib/sbi/context.c:1841)
-04/23 10:24:37.328: [sbi] INFO: nghttp2_server() [http://127.0.0.14]:7777 (../lib/sbi/nghttp2-server.c:414)
-04/23 10:24:37.328: [app] INFO: NSSF initialize...done (../src/nssf/app.c:31)
-04/23 10:24:37.329: [nrf] INFO: [0355e2f2-0121-41ef-8741-7f1cb48d82ea] NF registered [Heartbeat:10s] (../src/nrf/nf-sm.c:192)
-04/23 10:24:37.329: [sbi] INFO: (NRF-notify) NF registered [0355e2f2-0121-41ef-8741-7f1cb48d82ea:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.329: [sbi] INFO: [NSSF] (NRF-notify) NF Profile updated [0355e2f2-0121-41ef-8741-7f1cb48d82ea:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.329: [sbi] INFO: (NRF-notify) NF registered [0355e2f2-0121-41ef-8741-7f1cb48d82ea:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.329: [sbi] INFO: [NSSF] (NRF-notify) NF Profile updated [0355e2f2-0121-41ef-8741-7f1cb48d82ea:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.329: [sbi] INFO: [0355e2f2-0121-41ef-8741-7f1cb48d82ea] NF registered [Heartbeat:10s] (../lib/sbi/nf-sm.c:221)
-04/23 10:24:37.329: [nrf] INFO: [03561fe2-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.329925+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.330: [sbi] INFO: [03561fe2-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.329925+07:00 [duration:86400,validity:86399.999862,patch:43199.999931] (../lib/sbi/nnrf-handler.c:813)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:37.377: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:37.378: [sbi] INFO: NF Service [nbsf-management] (../lib/sbi/context.c:1841)
-04/23 10:24:37.378: [sbi] INFO: nghttp2_server() [http://127.0.0.15]:7777 (../lib/sbi/nghttp2-server.c:414)
-04/23 10:24:37.378: [app] INFO: BSF initialize...done (../src/bsf/app.c:31)
-04/23 10:24:37.379: [nrf] INFO: [035d8b2e-0121-41ef-9091-778896aace4f] NF registered [Heartbeat:10s] (../src/nrf/nf-sm.c:192)
-04/23 10:24:37.379: [sbi] INFO: (NRF-notify) NF registered [035d8b2e-0121-41ef-9091-778896aace4f:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.379: [sbi] INFO: [BSF] (NRF-notify) NF Profile updated [035d8b2e-0121-41ef-9091-778896aace4f:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.379: [sbi] INFO: [035d8b2e-0121-41ef-9091-778896aace4f] NF registered [Heartbeat:10s] (../lib/sbi/nf-sm.c:221)
-04/23 10:24:37.379: [sbi] INFO: (NRF-notify) NF registered [035d8b2e-0121-41ef-9091-778896aace4f:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.380: [sbi] INFO: [BSF] (NRF-notify) NF Profile updated [035d8b2e-0121-41ef-9091-778896aace4f:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.380: [nrf] INFO: [035dcc74-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.380217+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.380: [sbi] INFO: [035dcc74-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.380217+07:00 [duration:86400,validity:86399.999798,patch:43199.999899] (../lib/sbi/nnrf-handler.c:813)
-Open5GS daemon v2.7.0-144-gf960047
-
-04/23 10:24:37.431: [app] INFO: Configuration: '/home/chatchamon/workarea/o-ran-e2-kpm/open5gs/build/configs/sample.yaml' (../lib/app/ogs-init.c:130)
-04/23 10:24:37.433: [dbi] INFO: MongoDB URI: 'mongodb://localhost/open5gs' (../lib/dbi/ogs-mongoc.c:130)
-04/23 10:24:37.433: [sbi] INFO: NF Service [nudr-dr] (../lib/sbi/context.c:1841)
-04/23 10:24:37.433: [sbi] INFO: nghttp2_server() [http://127.0.0.20]:7777 (../lib/sbi/nghttp2-server.c:414)
-04/23 10:24:37.433: [app] INFO: UDR initialize...done (../src/udr/app.c:31)
-04/23 10:24:37.434: [nrf] INFO: [0365c884-0121-41ef-81b2-5babebbba0cd] NF registered [Heartbeat:10s] (../src/nrf/nf-sm.c:192)
-04/23 10:24:37.434: [sbi] INFO: (NRF-notify) NF registered [0365c884-0121-41ef-81b2-5babebbba0cd:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.434: [sbi] INFO: [UDR] (NRF-notify) NF Profile updated [0365c884-0121-41ef-81b2-5babebbba0cd:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.434: [sbi] INFO: [0365c884-0121-41ef-81b2-5babebbba0cd] NF registered [Heartbeat:10s] (../lib/sbi/nf-sm.c:221)
-04/23 10:24:37.434: [sbi] INFO: (NRF-notify) NF registered [0365c884-0121-41ef-81b2-5babebbba0cd:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.434: [sbi] INFO: [UDR] (NRF-notify) NF Profile updated [0365c884-0121-41ef-81b2-5babebbba0cd:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.434: [sbi] INFO: (NRF-notify) NF registered [0365c884-0121-41ef-81b2-5babebbba0cd:1] (../lib/sbi/nnrf-handler.c:1029)
-04/23 10:24:37.434: [sbi] INFO: [UDR] (NRF-notify) NF Profile updated [0365c884-0121-41ef-81b2-5babebbba0cd:1] (../lib/sbi/nnrf-handler.c:1043)
-04/23 10:24:37.435: [nrf] INFO: [03662c70-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.435109+07:00 [validity_duration:86400] (../src/nrf/nnrf-handler.c:446)
-04/23 10:24:37.435: [sbi] INFO: [03662c70-0121-41ef-91b0-adeec3e0c15c] Subscription created until 2024-04-24T10:24:37.435109+07:00 [duration:86400,validity:86399.999758,patch:43199.999879] (../lib/sbi/nnrf-handler.c:813)
-04/23 10:24:38.688: [app] INFO: Signal-NUM[28] received (Window changed) (../src/main.c:63)
+05/07 16:10:05.790: [sbi] INFO: [983e9aae-0c51-41ef-98bc-a79de420fb28] Subscription created until 2024-05-08T16:10:05.789874+07:00 [duration:86400,validity:86399.999767,patch:43199.999883] (../lib/sbi/nnrf-handler.c:813)
+05/07 16:11:03.889: [amf] INFO: gNB-N2 accepted[127.0.0.1]:52926 in ng-path module (../src/amf/ngap-sctp.c:113)
+05/07 16:11:03.889: [amf] INFO: gNB-N2 accepted[127.0.0.1] in master_sm module (../src/amf/amf-sm.c:757)
+05/07 16:11:03.893: [amf] INFO: [Added] Number of gNBs is now 1 (../src/amf/context.c:1236)
+05/07 16:11:03.893: [amf] INFO: gNB-N2[127.0.0.1] max_num_of_ostreams : 30 (../src/amf/amf-sm.c:796)
+05/07 16:11:50.139: [amf] INFO: InitialUEMessage (../src/amf/ngap-handler.c:401)
+05/07 16:11:50.139: [amf] INFO: [Added] Number of gNB-UEs is now 1 (../src/amf/context.c:2656)
+05/07 16:11:50.139: [amf] INFO:     RAN_UE_NGAP_ID[0] AMF_UE_NGAP_ID[1] TAC[7] CellID[0x66c000] (../src/amf/ngap-handler.c:562)
+05/07 16:11:50.139: [amf] INFO: [suci-0-901-70-0-0-0-0000062714] Unknown UE by SUCI (../src/amf/context.c:1840)
+05/07 16:11:50.139: [amf] INFO: [Added] Number of AMF-UEs is now 1 (../src/amf/context.c:1621)
+05/07 16:11:50.139: [gmm] INFO: Registration request (../src/amf/gmm-sm.c:1224)
+05/07 16:11:50.139: [gmm] INFO: [suci-0-901-70-0-0-0-0000062714]    SUCI (../src/amf/gmm-handler.c:172)
+05/07 16:11:50.380: [gmm] INFO: [imsi-901700000062714] Registration complete (../src/amf/gmm-sm.c:2323)
+05/07 16:11:50.380: [amf] INFO: [imsi-901700000062714] Configuration update command (../src/amf/nas-path.c:591)
+05/07 16:11:50.380: [gmm] INFO:     UTC [2024-05-07T09:11:50] Timezone[0]/DST[0] (../src/amf/gmm-build.c:558)
+05/07 16:11:50.381: [gmm] INFO:     LOCAL [2024-05-07T16:11:50] Timezone[25200]/DST[0] (../src/amf/gmm-build.c:563)
+05/07 16:11:52.459: [amf] INFO: [Added] Number of AMF-Sessions is now 1 (../src/amf/context.c:2677)
+05/07 16:11:52.459: [gmm] INFO: UE SUPI[imsi-901700000062714] DNN[internet] S_NSSAI[SST:1 SD:0xffffff] smContextRef [NULL] (../src/amf/gmm-handler.c:1285)
+05/07 16:11:52.459: [gmm] INFO: No SMF Instance (../src/amf/gmm-handler.c:1322)
+05/07 16:11:52.461: [sbi] WARNING: [SMF] (NRF-discover) NF has already been added [980b7fde-0c51-41ef-9e3b-7f443a0c8f6f:1] (../lib/sbi/nnrf-handler.c:1163)
+05/07 16:11:52.461: [sbi] WARNING: NF EndPoint(addr) updated [127.0.0.4:80] (../lib/sbi/context.c:2210)
+05/07 16:11:52.461: [sbi] WARNING: NF EndPoint(addr) updated [127.0.0.4:7777] (../lib/sbi/context.c:1946)
+05/07 16:11:52.461: [sbi] INFO: [SMF] (NF-discover) NF Profile updated [980b7fde-0c51-41ef-9e3b-7f443a0c8f6f:1] (../lib/sbi/nnrf-handler.c:1201)
+05/07 16:11:52.461: [smf] INFO: [Added] Number of SMF-UEs is now 1 (../src/smf/context.c:1019)
+05/07 16:11:52.461: [smf] INFO: [Added] Number of SMF-Sessions is now 1 (../src/smf/context.c:3090)
+05/07 16:11:52.463: [sbi] INFO: [SMF] (SCP-discover) NF registered [980b7fde-0c51-41ef-9e3b-7f443a0c8f6f:1] (../lib/sbi/path.c:211)
+05/07 16:11:52.486: [smf] INFO: UE SUPI[imsi-901700000062714] DNN[internet] IPv4[10.45.0.2] IPv6[] (../src/smf/npcf-handler.c:542)
+05/07 16:11:52.486: [upf] INFO: [Added] Number of UPF-Sessions is now 1 (../src/upf/context.c:208)
+05/07 16:11:52.486: [gtp] INFO: gtp_connect() [127.0.0.4]:2152 (../lib/gtp/path.c:60)
+05/07 16:11:52.486: [upf] INFO: UE F-SEID[UP:0x359 CP:0x524] APN[internet] PDN-Type[1] IPv4[10.45.0.2] IPv6[] (../src/upf/context.c:485)
+05/07 16:11:52.486: [upf] INFO: UE F-SEID[UP:0x359 CP:0x524] APN[internet] PDN-Type[1] IPv4[10.45.0.2] IPv6[] (../src/upf/context.c:485)
+05/07 16:11:52.486: [gtp] INFO: gtp_connect() [127.0.0.2]:2152 (../lib/gtp/path.c:60)
+05/07 16:11:52.486: [smf] WARNING: Unknown PCO ID:(0x17) (../src/smf/context.c:3033)
+05/07 16:11:52.486: [smf] WARNING: Unknown PCO ID:(0x23) (../src/smf/context.c:3033)
+05/07 16:11:52.486: [smf] WARNING: Unknown PCO ID:(0x24) (../src/smf/context.c:3033)
+05/07 16:11:52.560: [gtp] INFO: gtp_connect() [127.0.0.1]:2152 (../lib/gtp/path.c:60)
+05/07 16:11:52.561: [amf] INFO: [imsi-901700000062714:1:11][0:0:NULL] /nsmf-pdusession/v1/sm-contexts/{smContextRef}/modify (../src/amf/nsmf-handler.c:867)
+05/07 16:15:42.291: [gmm] INFO: [imsi-901700000062714] Deregistration request (../src/amf/gmm-sm.c:1537)
+05/07 16:15:42.291: [gmm] INFO: [suci-0-901-70-0-0-0-0000062714]    SUCI (../src/amf/gmm-handler.c:798)
+05/07 16:15:42.293: [upf] INFO: [Removed] Number of UPF-sessions is now 0 (../src/upf/context.c:252)
+05/07 16:15:42.294: [smf] INFO: Removed Session: UE IMSI:[imsi-901700000062714] DNN:[internet:1] IPv4:[10.45.0.2] IPv6:[] (../src/smf/context.c:1677)
+05/07 16:15:42.294: [smf] INFO: [Removed] Number of SMF-Sessions is now 0 (../src/smf/context.c:3098)
+05/07 16:15:42.294: [smf] INFO: [Removed] Number of SMF-UEs is now 0 (../src/smf/context.c:1080)
+05/07 16:15:42.294: [amf] INFO: [imsi-901700000062714:1] Release SM context [204] (../src/amf/amf-sm.c:508)
+05/07 16:15:42.294: [amf] INFO: [imsi-901700000062714:1] Release SM Context [state:1] (../src/amf/nsmf-handler.c:1082)
+05/07 16:15:42.294: [amf] INFO: [Removed] Number of AMF-Sessions is now 0 (../src/amf/context.c:2684)
+05/07 16:15:42.434: [amf] INFO: UE Context Release [Action:2] (../src/amf/ngap-handler.c:1696)
+05/07 16:15:42.434: [amf] INFO:     RAN_UE_NGAP_ID[0] AMF_UE_NGAP_ID[1] (../src/amf/ngap-handler.c:1697)
+05/07 16:15:42.434: [amf] INFO:     SUCI[suci-0-901-70-0-0-0-0000062714] (../src/amf/ngap-handler.c:1701)
+05/07 16:15:42.434: [amf] INFO: [Removed] Number of gNB-UEs is now 0 (../src/amf/context.c:2663)
+05/07 16:15:44.231: [amf] INFO: InitialUEMessage (../src/amf/ngap-handler.c:401)
+05/07 16:15:44.231: [amf] INFO: [Added] Number of gNB-UEs is now 1 (../src/amf/context.c:2656)
+05/07 16:15:44.231: [amf] INFO:     RAN_UE_NGAP_ID[1] AMF_UE_NGAP_ID[2] TAC[7] CellID[0x66c000] (../src/amf/ngap-handler.c:562)
+05/07 16:15:44.231: [amf] INFO: [suci-0-901-70-0-0-0-0000062714] Known UE by 5G-S_TMSI[AMF_ID:0x20040,M_TMSI:0xc000041b] (../src/amf/context.c:1854)
+05/07 16:15:44.231: [gmm] INFO: Registration request (../src/amf/gmm-sm.c:1224)
+05/07 16:15:44.231: [gmm] INFO: [suci-0-901-70-0-0-0-0000062714]    5G-S_GUTI[AMF_ID:0x20040,M_TMSI:0xc000041b] (../src/amf/gmm-handler.c:185)
+05/07 16:15:44.392: [gmm] INFO: [imsi-901700000062714] Registration complete (../src/amf/gmm-sm.c:2323)
+05/07 16:15:44.392: [amf] INFO: [imsi-901700000062714] Configuration update command (../src/amf/nas-path.c:591)
+05/07 16:15:44.392: [gmm] INFO:     UTC [2024-05-07T09:15:44] Timezone[0]/DST[0] (../src/amf/gmm-build.c:558)
+05/07 16:15:44.392: [gmm] INFO:     LOCAL [2024-05-07T16:15:44] Timezone[25200]/DST[0] (../src/amf/gmm-build.c:563)
+05/07 16:15:46.131: [amf] INFO: [Added] Number of AMF-Sessions is now 1 (../src/amf/context.c:2677)
+05/07 16:15:46.131: [gmm] INFO: UE SUPI[imsi-901700000062714] DNN[internet] S_NSSAI[SST:1 SD:0xffffff] smContextRef [NULL] (../src/amf/gmm-handler.c:1285)
+05/07 16:15:46.131: [gmm] INFO: SMF Instance [980b7fde-0c51-41ef-9e3b-7f443a0c8f6f] (../src/amf/gmm-handler.c:1324)
+05/07 16:15:46.132: [smf] INFO: [Added] Number of SMF-UEs is now 1 (../src/smf/context.c:1019)
+05/07 16:15:46.132: [smf] INFO: [Added] Number of SMF-Sessions is now 1 (../src/smf/context.c:3090)
+05/07 16:15:46.135: [smf] INFO: UE SUPI[imsi-901700000062714] DNN[internet] IPv4[10.45.0.2] IPv6[] (../src/smf/npcf-handler.c:542)
+05/07 16:15:46.135: [upf] INFO: [Added] Number of UPF-Sessions is now 1 (../src/upf/context.c:208)
+05/07 16:15:46.135: [upf] INFO: UE F-SEID[UP:0x9e4 CP:0x177] APN[internet] PDN-Type[1] IPv4[10.45.0.2] IPv6[] (../src/upf/context.c:485)
+05/07 16:15:46.135: [upf] INFO: UE F-SEID[UP:0x9e4 CP:0x177] APN[internet] PDN-Type[1] IPv4[10.45.0.2] IPv6[] (../src/upf/context.c:485)
+05/07 16:15:46.135: [smf] WARNING: Unknown PCO ID:(0x17) (../src/smf/context.c:3033)
+05/07 16:15:46.135: [smf] WARNING: Unknown PCO ID:(0x23) (../src/smf/context.c:3033)
+05/07 16:15:46.135: [smf] WARNING: Unknown PCO ID:(0x24) (../src/smf/context.c:3033)
+05/07 16:15:46.193: [amf] INFO: [imsi-901700000062714:1:11][0:0:NULL] /nsmf-pdusession/v1/sm-contexts/{smContextRef}/modify (../src/amf/nsmf-handler.c:867)
+05/07 16:17:46.018: [upf] ERROR: [DROP] Source IP-4 Spoofing APN:internet SrcIf:0 DstIf:1 TEID:0xb8db (../src/upf/gtp-path.c:520)
+05/07 16:17:46.018: [upf] ERROR:        SRC:C0A80099, UE:0A2D0002 (../src/upf/gtp-path.c:522)
+0000: 45000028 00004000 3f0617a9 c0a80099   E..(..@.?.......
+0010: ace0b605 c38b01bb 407e27dc 00000000   ........@~'.....
+0020: 50040000 5e180000                     P...^...
 ```
 </details>
 
+<details>
+  <summary>gNB setup before trace</summary>
 
-### (optional) Open5GS WebUI
 ```
-cd open5gs/webui
-npm run dev
-```
-enter the website `localhost:9999`
-
-
-### 2. Run gnb
-```
-cd srsRAN_Project/build/app/gnb
-sudo ./gnb -c <config>
-```
-result
-```
-sudo ./gnb -c gnb_rftest_b200_tdd_n78_20mhz.yml 
-
 The PRACH detector will not meet the performance requirements with the configuration {Format B4, ZCZ 0, SCS 30kHz, Rx ports 1}.
 Lower PHY in quad executor mode.
 
 --== srsRAN gNB (commit 2f90c8b60) ==--
 
-Connecting to AMF on 127.0.1.100:38412
+Connecting to AMF on 127.0.0.2:38412
 Available radio types: uhd.
 [INFO] [UHD] linux; GNU C++ version 10.5.0; Boost_107400; UHD_4.0.0.HEAD-0-g90ce6062
 [INFO] [LOGGING] Fastpath logging disabled at runtime.
 Making USRP object with args 'type=b200,num_recv_frames=64,num_send_frames=64'
+[DEBUG] [B200] the firmware image: /usr/local/share/uhd/images/usrp_b200_fw.hex
 [INFO] [B200] Detected Device: B210
-[INFO] [B200] Loading FPGA image: /usr/local/share/uhd/images/usrp_b210_fpga.bin...
 [INFO] [B200] Operating over USB 3.
-[INFO] [B200] Detecting internal GPSDO.... 
-[INFO] [GPS] No GPSDO found
 [INFO] [B200] Initialize CODEC control...
 [INFO] [B200] Initialize Radio control...
+[DEBUG] [AD936X] baseband bandwidth too large for current sample rate. Setting bandwidth to: 5e+07
+[DEBUG] [AD936X] baseband bandwidth too large for current sample rate. Setting bandwidth to: 5e+07
+[DEBUG] [AD936X] baseband bandwidth too large for current sample rate. Setting bandwidth to: 5e+07
+[DEBUG] [AD936X] baseband bandwidth too large for current sample rate. Setting bandwidth to: 5e+07
+[DEBUG] [AD936X] baseband bandwidth too large for current sample rate. Setting bandwidth to: 5e+07
+[DEBUG] [AD936X] baseband bandwidth too large for current sample rate. Setting bandwidth to: 5e+07
+[DEBUG] [AD936X] baseband bandwidth too large for current sample rate. Setting bandwidth to: 5e+07
+[DEBUG] [AD936X] baseband bandwidth too large for current sample rate. Setting bandwidth to: 5e+07
 [INFO] [B200] Performing register loopback test... 
 [INFO] [B200] Register loopback test passed
 [INFO] [B200] Performing register loopback test... 
 [INFO] [B200] Register loopback test passed
+[DEBUG] [AD936X] Performing CODEC loopback test... 
+[DEBUG] [AD936X] CODEC loopback test passed.
+[DEBUG] [AD936X] Performing CODEC loopback test... 
+[DEBUG] [AD936X] CODEC loopback test passed.
 [INFO] [B200] Setting master clock rate selection to 'automatic'.
 [INFO] [B200] Asking for clock rate 16.000000 MHz... 
 [INFO] [B200] Actually got clock rate 16.000000 MHz.
+[DEBUG] [CORES] Performing timer loopback test... 
+[DEBUG] [CORES] Timer loopback test passed.
+[DEBUG] [CORES] Performing timer loopback test... 
+[DEBUG] [CORES] Timer loopback test passed.
 [INFO] [MULTI_USRP] Setting master clock rate selection to 'manual'.
 [INFO] [B200] Asking for clock rate 23.040000 MHz... 
 [INFO] [B200] Actually got clock rate 23.040000 MHz.
+[DEBUG] [CORES] Performing timer loopback test... 
+[DEBUG] [CORES] Timer loopback test passed.
+[DEBUG] [CORES] Performing timer loopback test... 
+[DEBUG] [CORES] Timer loopback test passed.
+[DEBUG] [CONVERT] get_converter: For converter ID: conversion ID
+  Input format:  fc32
+  Num inputs:    1
+  Output format: sc12_item32_le
+  Num outputs:   1
+ Using prio: 0
+[DEBUG] [CONVERT] get_converter: For converter ID: conversion ID
+  Input format:  sc12_item32_le
+  Num inputs:    1
+  Output format: fc32
+  Num outputs:   1
+ Using prio: 0
 Cell pci=1, bw=20 MHz, dl_arfcn=627340 (n78), dl_freq=3410.1 MHz, dl_ssb_arfcn=626976, ul_freq=3410.1 MHz
 
 ==== gNodeB started ===
 Type <t> to view trace
-```
-sample result (break fast)
-```
-          |--------------------DL---------------------|-------------------UL------------------------------
- pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
-   1 4603 |  13   1   11    192    1    0   0%      0 |  32.2   28   4.4k    1    0   0%      0   0us   29
-   1 4603 |  12   1   20   2.7k    6    0   0%      0 |  31.7   28    26k    6    0   0%      0   0us   26
-   1 4603 |  12   1   21   1.9k    4    0   0%      0 |  33.1   28    17k    4    0   0%      0   0us   29
-   1 4603 |  11   1   21    976    2    0   0%      0 |  32.3   28   8.7k    2    0   0%      0   0us   29
-   1 4603 |  10   1   20    432    1    0   0%      0 |  31.4   28   4.4k    1    0   0%      0   0us   29
-   1 4603 |  13   1    0      0    0    0   0%      0 |   n/a    0      0    0    0   0%      0   0us   29
-   1 4603 |  13   1    0      0    0    0   0%      0 |   n/a    0      0    0    0   0%      0   0us   29
-   1 4603 |  11   1    0      0    0    0   0%      0 |   n/a    0      0    0    0   0%      0   0us   29
-   1 4603 |  11   1   19    800    2    0   0%      0 |  31.1   28    11k    5    0   0%      0   0us   38
-   1 4603 |  12   1   21   2.9k    6    0   0%      0 |  31.6   28    26k    6    0   0%      0   0us   29
-   1 4603 |  10   1   20   1.8k    4    0   0%      0 |  31.3   28    17k    4    0   0%      0   0us   29
 ```
