@@ -283,9 +283,9 @@ run WebUI as an npm script
 ```
 npm run dev
 ```
-#### (!important) Adding a route for the UE to be able to connect to internet from open5gs
-following: https://open5gs.org/open5gs/docs/guide/02-building-open5gs-from-sources/
-- enable IP forwarding and add NAT rule (**important! or UE cannot connect internet**)
+#### (! important) Adding a route for the UE to be able to connect to internet from open5gs
+following: https://open5gs.org/open5gs/docs/guide/02-building-open5gs-from-sources/ \
+enable IP forwarding and add NAT rule (**important! or UE cannot connect internet**)
 ```
 ### Enable IPv4/IPv6 Forwarding
 $ sudo sysctl -w net.ipv4.ip_forward=1
@@ -295,7 +295,7 @@ $ sudo sysctl -w net.ipv6.conf.all.forwarding=1
 $ sudo iptables -t nat -A POSTROUTING -s 10.45.0.0/16 ! -o ogstun -j MASQUERADE
 $ sudo ip6tables -t nat -A POSTROUTING -s 2001:db8:cafe::/48 ! -o ogstun -j MASQUERADE
 ```
-- configure firewall, as some defualt Ubuntu enable firewall rules to block traffic
+configure firewall, as some defualt Ubuntu enable firewall rules to block traffic
 ```
 $ sudo ufw status
 Status: active
@@ -304,7 +304,7 @@ Firewall stopped and disabled on system startup
 $ sudo ufw status
 Status: inactive
 ```
-- optionally, may consifer the setting below for security purpose ((**important! or else UE will lose connection quickly as too much traffic coming to the open5GS**))
+optionally, may consider the setting below for security purpose (**important ! or else UE will lose connection quickly as too much traffic coming to the open5GS**)
 ```
 ### Prevent UE's from connecting to the host on which UPF is running
 $ sudo iptables -I INPUT -s 10.45.0.0/16 -j DROP
@@ -316,16 +316,16 @@ $ sudo ip6tables -I INPUT -s 2001:db8:cafe::/48 -j DROP
 following this page: https://kb.ettus.com/Building_and_Installing_the_USRP_Open-Source_Toolchain_(UHD_and_GNU_Radio)_on_Linux
 
 #### install UHD 
-- update the system with `sudo apt update` and install dependencies
+update the system with `sudo apt update` and install dependencies
 ```
 sudo apt-get -y install autoconf automake build-essential ccache cmake cpufrequtils doxygen ethtool fort77 g++ gir1.2-gtk-3.0 git gobject-introspection gpsd gpsd-clients inetutils-tools libasound2-dev libboost-all-dev libcomedi-dev libcppunit-dev libfftw3-bin libfftw3-dev libfftw3-doc libfontconfig1-dev libgmp-dev libgps-dev libgsl-dev liblog4cpp5-dev libncurses5 libncurses5-dev libpulse-dev libqt5opengl5-dev libqwt-qt5-dev libsdl1.2-dev libtool libudev-dev libusb-1.0-0 libusb-1.0-0-dev libusb-dev libxi-dev libxrender-dev libzmq3-dev libzmq5 ncurses-bin python3-cheetah python3-click python3-click-plugins python3-click-threading python3-dev python3-docutils python3-gi python3-gi-cairo python3-gps python3-lxml python3-mako python3-numpy python3-opengl python3-pyqt5 python3-requests python3-scipy python3-setuptools python3-six python3-sphinx python3-yaml python3-zmq python3-ruamel.yaml swig wget
 ```
-- build and install UHD from source code
+build and install UHD from source code
 ```
 git clone https://github.com/EttusResearch/uhd
 cd uhd
 ```
-- select LTS version of UHD either 3.15 or 4.0 as recomended (https://docs.srsran.com/projects/project/en/latest/user_manuals/source/installation.html)
+select LTS version of UHD either 3.15 or 4.0 as recomended (https://docs.srsran.com/projects/project/en/latest/user_manuals/source/installation.html)
 ```
 # check full tag version
 git tag -l
@@ -333,7 +333,7 @@ git tag -l
 # select version
 git checkout v4.0.0.0
 ```
-- then create build folder within the repo
+then create build folder within the repo
 ```
 cd host
 mkdir build
@@ -356,7 +356,7 @@ make test
 ```
 sudo make install
 ```
-- update the system's shared library cache
+update the system's shared library cache
 ```
 sudo ldconfig
 ``` 
@@ -804,11 +804,11 @@ OPc:     0357A1719313FE31EA8112131810C98F
 DNN/APN: internet
 Type:    IPv4
 ```
-_the key of this configuration is_
+<ins>the key of this configuration is</ins>
 1. IMSI after set PLMN to `90170...` or `00101...`
 2. K and OPc need to be correct
-3. **APN need to match with UE config**, or else UE cannot access internet
-4. **Type must be `IPv4` only**.
+3. APN need to match with UE config, or else UE cannot access internet
+4. Type must be `IPv4` only.
 
 ### 2.2 Add to MongodB database 
 using open5gs-dbtcl
@@ -837,7 +837,7 @@ The Open5GS 5G SA Core contains the following functions:
     BSF - Binding Support Function
 ```
 The configuration is in `sample.yaml`. And the code `./build/test/apps/5gc` will run based on this config \
-The main modification: 
+<ins>The main modification:</ins> 
 1. plmn_id to match what we set in the SIM
 ```
 test:
@@ -848,10 +848,11 @@ test:
 ```
 2. no sepp service
 3. [optional] mme is for config 4G
-4. in `amf` section
-4.1. make sure `ngap address` is matched with `amf address` in _gnb_config_
-4.2. make sure `PLMN` value is consistent across sections `guami`, `tai`, and `plamn_support`
-4.3 set `tac: 7` in `tai`
+4. in `amf` section \
+4.1. make sure `ngap address` is matched with `amf address` in <ins>gnb_config</ins> \
+4.2. make sure `PLMN` value is consistent across sections `guami`, `tai`, and `plamn_support` \
+4.3 set `tac: 7` in `tai` 
+5. in `upf` section, make sure `gtpu address` is matched with `amf address` in <ins>gnb_config</ins>
 ```
 amf:
   sbi:
@@ -895,9 +896,7 @@ amf:
   time:
     t3512:
       value: 540     # 9 mintues * 60 = 540 seconds
-```
-5. in `upf` section, make sure `gtpu address` is matched with `amf address` in _gnb_config_
-```
+
 upf:
   pfcp:
     server:
@@ -918,15 +917,15 @@ upf:
 
 ### 4. Config gNB
 The configuration is in `/srsRAN_Project/build/apps/gnb`.
-1. **make sure `amf adress` is match with `open5gs/amf/npgap address` and `open5gs/upf/gtpu address`**
+1. make sure `amf adress` is match with `open5gs/amf/npgap address` and `open5gs/upf/gtpu address`
 2. `amf bind_addr` is in the same network with `amf_address`
 3. include `cu_cp/ inactivity time` to make UE has enough time to properly config to connect to the network
 4. `ru_sdr` dont include `clock` and `sync` as we don't have external clock
-5. in `cell_cfg`
-5.1 set `dl_arfcn: 627340` 
-5.2 set `band: 78`
-**5.3 make sure `plmn` match with SIM config**
-**5.4 `tac: 7` **
+5. in `cell_cfg` \
+5.1 set `dl_arfcn: 627340` <br /> 
+5.2 set `band: 78` <br />
+5.3 make sure `plmn` match with SIM config <br /> 
+5.4 `tac: 7` 
 ```
 amf:
   addr: 127.0.0.2                                               # The address or hostname of the AMF.
@@ -966,18 +965,18 @@ pcap:
 ```
 
 # Run system
-**diagram of connected equipments**
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/e0d094d6-7617-4dc1-82a7-a9bffb90a727" width="50%" height="auto">
+**diagram of connected equipments** \
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/e0d094d6-7617-4dc1-82a7-a9bffb90a727" width="60%" height="auto">
 
-**flowchart to start system**
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/cae30856-22ab-4880-99a2-41fffe8b8ea9" width="50%" height="auto">
+**flowchart to start system** \
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/cae30856-22ab-4880-99a2-41fffe8b8ea9" width="70%" height="auto">
 
 ### 1. Start new network
-the WiFi we have is had additional firewall configuration that does not allow to establish 5G Private Network. Therefore we insert operator SIM card to the CPE
+use operator SIM card with the CPE
 
 ### 2. Connect laptop to the new network
 ### 3. Start open5GS
-enable TUN device (not persistence after boot)
+- enable TUN device (not persistence after boot)
 ```
 cd open5gs
 
@@ -999,7 +998,7 @@ ogstun: flags=4241<UP,POINTOPOINT,NOARP,MULTICAST>  mtu 1500
         TX packets 0  bytes 0 (0.0 B)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 ```
-enable IP forwarding and NAT rule
+- enable IP forwarding and NAT rule
 ```
 ### Enable IPv4/IPv6 Forwarding
 sudo sysctl -w net.ipv4.ip_forward=1
@@ -1036,18 +1035,18 @@ RETURN     all  --  anywhere             anywhere
 RETURN     all  --  anywhere             anywhere            
 RETURN     all  --  anywhere             anywhere            
 ```
-configure firewall, as some defualt Ubuntu enable firewall rules to block traffic
+- configure firewall, as some defualt Ubuntu enable firewall rules to block traffic
 ```
 >> sudo ufw status
 Status: inactive
 ```
-add security
+- add security
 ```
 ### Prevent UE's from connecting to the host on which UPF is running
 sudo iptables -I INPUT -s 10.45.0.0/16 -j DROP
 sudo ip6tables -I INPUT -s 2001:db8:cafe::/48 -j DROP
 ```
-start Open5GS Service `5gc` which run on configuration in `sample.yml`
+- start Open5GS Service `5gc` which run on configuration in `sample.yml`
 ```
 sudo ./build/tests/app/5gc
 ```
@@ -1070,12 +1069,12 @@ Device Address:
     product: B210
     type: b200
 ```
-run performance script
+- run performance script
 ```
 cd srsRAN_Project/script
 ./script/srsran_performance
 ```
-start gNB with config file
+- start gNB with config file
 ```
 cd build/apps/gnb/
 sudo ./gnb -c gnb_fllay.yml 
@@ -1094,17 +1093,17 @@ for ZLTX CPE, go to `192.168.0.1` with `admin/admin`
 other things to try
 - [ ] disable VoLTE and/or VoNR
 
-NAT rule
+NAT rule \
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/5fa394f7-aa12-47fe-8811-7d91a0af7aca" width="50%" height="auto">
 
 
 # Result
-_tested scenario_
+<ins> tested scenario </ins>
 1. speedtest (gNB trace, and UE speedtest)
 2. IPerf to specified server
 3. youtube watching
 
-speedtest with UE in low data mode
+#### speedtest with UE in low data mode
 - gNB trace 
 ```
           |--------------------DL---------------------|-------------------UL------------------------------
@@ -1121,12 +1120,12 @@ speedtest with UE in low data mode
    1 4616 |  15   1   22    32M 1393    7   0%  3.98M |  20.8   25   884k   60   91  60%  2.81k   0us   30
    1 4616 |  15   1   22    33M 1383   17   1%  3.49M |  21.4   24   1.0M   85  111  56%  5.45k   0us   28
 ```
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/eea38570-165f-4736-88ab-1d8f76ca1600"  width="20%" height="auto">
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/eea38570-165f-4736-88ab-1d8f76ca1600"  width="30%" height="auto">
 
 - real-time spectrum analyzer, at center frequency 3410 MHz
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/d53f4437-ef0b-4c78-8787-ecf17ca343ca" width="30%" height="auto">
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/d53f4437-ef0b-4c78-8787-ecf17ca343ca" width="50%" height="auto">
 
-speedtest with normal UE
+#### speedtest with normal UE
 - gNB trace
 ```
    1 4616 |  15   1   28   635k  120    1   0%      0 |  24.5   28   1.6M   69   27  28%      0   0us   38
@@ -1161,9 +1160,9 @@ Late: 0; Underflow: 1; Overflow: 0;
    1 4616 |  12   1    0      0    0    0   0%      0 |   n/a   28      0    0    1 100%   300k   0us   23
    1 461e | n/a   1    1   2.2k    4  113  96%     15 |  18.8   16    14k    2    0   0%   171k   0us   38
 ```
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/01d08177-f29b-4edf-882c-54bda6ede55d" width="20%" height="auto">
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/01d08177-f29b-4edf-882c-54bda6ede55d" width="30%" height="auto">
 
-youtube watching (with auto resolution)
+#### youtube watching (with auto resolution)
 ```
           |--------------------DL---------------------|-------------------UL------------------------------
  pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
