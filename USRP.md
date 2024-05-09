@@ -26,6 +26,21 @@
       - [Connect the USRP](#connect-the-usrp)
     + [3. srsRAN_Project](#3-srsran_project)
       - [PHY testvectors](#phy-testvectors)
+    + [4. SIM card configuration](#4-sim-card-configuration)
+- [Configuration](#configuration)
+    + [1. ISIM and SUCI configuration](#1-isim-and-suci-configuration)
+    + [2. Add subscriber](#2-add-subscriber)
+    + [2.1 Add via WebUI Open5GS](#21-add-via-webui-open5gs)
+    + [2.2 Add to MongodB database](#22-add-to-mongodb-database)
+    + [3. Config Open5GS](#3-config-open5gs)
+    + [4. Config gNB](#4-config-gnb)
+- [Run system](#run-system)
+    + [1. Start new network](#1-start-new-network)
+    + [2. Connect laptop to the new network](#2-connect-laptop-to-the-new-network)
+    + [3. Start open5GS](#3-start-open5gs)
+    + [4. Start gNB](#4-start-gnb)
+    + [5. Start and connect UE to the System](#5-start-and-connect-ue-to-the-system)
+- [Result](#result)
 
 <!-- tocstop -->
 
