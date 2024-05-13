@@ -1178,6 +1178,8 @@ Late: 0; Underflow: 1; Overflow: 0;
    1 461e |  15   1   28    46k   59    0   0%      0 |  25.8   28   1.1M   64    6   8%      0   0us   38
    1 461e |  15   1   28    17k   20    0   0%      0 |  25.9   28   406k   30    1   3%    745   0us   38
 ```
+<ins> note </ins>
+- although one UE connect, it still can show vary of `rnti` (`4615 -> 4616 -> 461e`)
 
 
 other result
