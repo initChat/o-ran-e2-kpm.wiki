@@ -976,6 +976,12 @@ use operator SIM card with the CPE
 
 ### 2. Connect laptop to the new network
 ### 3. Start open5GS
+- open webui
+```
+cd open5gs/webui
+npm run dev
+```
+go to `localhost:9999` or `127.0.0.1:9999`, with `username: admin, password: 1423`
 - enable TUN device (not persistence after boot)
 ```
 cd open5gs
@@ -1035,8 +1041,12 @@ RETURN     all  --  anywhere             anywhere
 RETURN     all  --  anywhere             anywhere            
 RETURN     all  --  anywhere             anywhere            
 ```
-- configure firewall, as some defualt Ubuntu enable firewall rules to block traffic
+- configure firewall and disable it, as some defualt Ubuntu enable firewall rules to block traffic
 ```
+>> sudo ufw status
+Status: inactive
+>> sudo ufw disable
+Firewall stopped and disabled on system startup
 >> sudo ufw status
 Status: inactive
 ```
@@ -1045,6 +1055,12 @@ Status: inactive
 ### Prevent UE's from connecting to the host on which UPF is running
 sudo iptables -I INPUT -s 10.45.0.0/16 -j DROP
 sudo ip6tables -I INPUT -s 2001:db8:cafe::/48 -j DROP
+```
+- check IP table and NAT rule, and ifconfig again
+```
+sudo iptables -L -t nat
+sudo iptables -L 
+ifconfig ogstun
 ```
 - start Open5GS Service `5gc` which run on configuration in `sample.yml`
 ```
