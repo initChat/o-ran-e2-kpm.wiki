@@ -1087,7 +1087,7 @@ Device Address:
 ```
 - run performance script
 ```
-cd srsRAN_Project/script
+cd srsRAN_Project
 ./script/srsran_performance
 ```
 - start gNB with config file
@@ -1100,6 +1100,11 @@ if existed gNB is persisted, kill it
 sudo netstat -tupln | grep gnb
 sudo kill -9 <pid>
 ```
+add metric_receieve.py to listen the gnb trace on UDP socket, and save the file to analyzer later
+```
+python3 metric_receiver.py > gnb_trace_150524.txt
+```
+
 ### 5. Start and connect UE to the System
 for ZLTX CPE, go to `192.168.0.1` with `admin/admin`
 - [ ] set network mode to `SA/NSA`
@@ -1196,6 +1201,8 @@ Late: 0; Underflow: 1; Overflow: 0;
 ```
 <ins> note </ins>
 - although one UE connect, it still can show vary of `rnti` (`4615 -> 4616 -> 461e`)
+- improve `pusch sinr` value with the placement between SDR and UE
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0d51f571-97c3-443d-b62c-864f1b8687ca" width="30%" height="auto">
 
 
 other result
@@ -1350,3 +1357,4 @@ Cell pci=1, bw=20 MHz, dl_arfcn=627340 (n78), dl_freq=3410.1 MHz, dl_ssb_arfcn=6
 ==== gNodeB started ===
 Type <t> to view trace
 ```
+-
