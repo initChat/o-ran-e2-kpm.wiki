@@ -1050,11 +1050,11 @@ Firewall stopped and disabled on system startup
 >> sudo ufw status
 Status: inactive
 ```
-- add security
+- (obsolete) add security **running this command help improve stability of network as it reject incoming package. However, you won't be able to receive anything including ping and iperf**
 ```
 ### Prevent UE's from connecting to the host on which UPF is running
-sudo iptables -I INPUT -s 10.45.0.0/16 -j DROP
-sudo ip6tables -I INPUT -s 2001:db8:cafe::/48 -j DROP
+## sudo iptables -I INPUT -s 10.45.0.0/16 -j DROP
+## sudo ip6tables -I INPUT -s 2001:db8:cafe::/48 -j DROP
 ```
 - check IP table and NAT rule, and ifconfig again
 ```
@@ -1123,6 +1123,7 @@ NAT rule \
 1. speedtest (gNB trace, and UE speedtest)
 2. IPerf to specified server
 3. youtube watching
+4. ping from UE to the Core network (UE = RPI + Quectel)
 
 #### speedtest with UE in low data mode
 - gNB trace 
@@ -1203,6 +1204,47 @@ Late: 0; Underflow: 1; Overflow: 0;
 - although one UE connect, it still can show vary of `rnti` (`4615 -> 4616 -> 461e`)
 - improve `pusch sinr` value with the placement between SDR and UE
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0d51f571-97c3-443d-b62c-864f1b8687ca" width="30%" height="auto">
+
+
+#### ping from UE to the Core network (UE = RPI + Quectel)
+- gnb trace
+```
+          |--------------------DL---------------------|-------------------UL------------------------------
+ pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
+   1 4602 |  15   1   27   2.1k    2    0   0%      0 |  24.7   28   8.7k    2    0   0%      0   0us   25
+   1 4602 |  15   1   27   2.1k    2    0   0%      0 |  22.2   28   8.7k    2    0   0%      0   n/a   25
+   1 4602 |  15   1   27   2.1k    2    0   0%      0 |  22.3   28   8.7k    2    0   0%      0   n/a   26
+   1 4602 |  15   1   27   3.1k    3    0   0%      0 |  18.5   28   8.7k    2    2  50%      0   n/a   25
+   1 4602 |  15   1   27   3.1k    3    0   0%      0 |  25.5   28   8.7k    2    0   0%      0   n/a   23
+   1 4602 |  15   1   27   3.1k    3    0   0%      0 |  21.1   28   8.7k    2    0   0%      0   n/a   28
+   1 4602 |  15   1   27   3.1k    3    0   0%      0 |  21.2   28   8.7k    2    0   0%      0   n/a   28
+   1 4602 |  15   1   27   4.5k    4    0   0%      0 |  16.0   27    17k    4    5  55%      0   0us   30
+   1 4602 |  15   1   27   8.0k    9    0   0%      0 |  16.0   25    13k    3    3  50%      0   n/a   30
+   1 4602 |  15   1   27   4.5k    5    0   0%      0 |  15.3   23    13k    3    2  40%      0   n/a   30
+   1 4602 |  15   1   27   8.3k   10    0   0%      0 |  18.2   26    13k    3    2  40%      0   0us   29
+
+          |--------------------DL---------------------|-------------------UL------------------------------
+ pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
+   1 4602 |  15   1   27   5.9k    7    0   0%      0 |  17.3   26   8.7k    2    1  33%      0   0us   28
+   1 4602 |  15   1   27   5.6k    6    0   0%      0 |  15.2   23    13k    3    2  40%      0   n/a   29
+   1 4602 |  15   1   27   4.5k    5    0   0%      0 |  15.6   20   8.4k    2    0   0%      0   n/a   29
+   1 4602 |  15   1   27   2.1k    2    0   0%      0 |  15.5   19   8.7k    2    0   0%      0   n/a   28
+   1 4602 |  15   1   27   3.1k    3    0   0%      0 |  19.2   25   8.6k    2    0   0%      0   n/a   29
+   1 4602 |  15   1   27   3.1k    3    0   0%      0 |  16.7   26   8.8k    2    1  33%      0   n/a   29
+   1 4602 |  15   1   27   4.5k    5    0   0%      0 |  17.0   23   8.2k    2    1  33%      0   0us   28
+   1 4602 |  15   1   27   3.4k    4    0   0%      0 |  16.5   24   8.6k    2    1  33%      0   n/a   29
+   1 4602 |  15   1   27   3.8k    5    0   0%      0 |  16.9   23   9.0k    2    0   0%      0   0us   29
+   1 4602 |  15   1   28   2.2k    3    0   0%      0 |  17.4   23   9.0k    2    0   0%      0   n/a   29
+   1 4602 |  15   1   28   2.5k    3    0   0%      0 |  19.8   27   8.8k    2    1  33%      0   n/a   29
+```
+- ping from UE side to core network (10.45.0.2 -> 10.45.0.1)
+```
+--- 10.45.0.1 ping statistics ---
+15 packets transmitted, 15 received, 0% packet loss, time 14025 ms
+rtt min/avg/max/mdev = 22.646/36.342/49.141/9.003 ms 
+```
+
+
 
 
 other result
