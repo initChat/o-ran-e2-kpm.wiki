@@ -1125,10 +1125,38 @@ NAT rule \
 2. IPerf to specified server
 3. youtube watching
 
-**UE is RPI + Quectel**
+**UE is RPI + Quectel** 
+
 4. increase RSRP of the transmitted signal from the SDR to the UE
 5. ping from UE to the Core network (UE = RPI + Quectel)
 6. access web server from UE (UE = RPI + Quectel)
+
+### sum result
+**table 1** - summary speed (DL,UL) and latency of all cases 
+| ue | case |  mode | DL (Mbps) | UL (Mbps) | Latency (ms) | note |
+| ---| ---- | ----- | --------- | --------- | ------------ | ---- |
+| CPE | 1 | ue in low data mode | 5.12 | 0.474 | 58 |  
+| CPE | 2 | normal mode | 41.1 | 3.26 | 53 | 
+| CPE | 3 | youtube stream | - | - | - | 1hr 10 mins, rnti so vary |
+| RPI+Quectel | 5 | ping to core network |  |  | 36.34 | |
+| RPI+Quectel | 6 | access web | 5.74 | 0.47 | 25 | |
+
+**table 2** - gnb_trace results of all cases
+|case| cqi    | ri  | mcs   | brate | ok     | nok  | %             | dl_bs  | pusch| mcs    | brate| ok   | nok  | %             | bsr    | ta | phr    |
+| -- | ------ | --- | ----- | ----- | ------ | ---- | ------------  | ------ | ---- | ------ | ---- | ---- | ---- | ------------- | ------ | -- | ------ |
+| -- | ------ | --- | ----- | Mbps  | #pkg   | #pkg | % Dropped_pkg | Mbytes | dB   | ------ | Mbps | #pkg | #pkg | % Dropped_pkg | kbytes | us | dB     |
+|base| [1,15] |     | [1,28]|       |        |      | [0,100]       |        |      | [1,28] |      |      |      | [0,100]       |        |    |[-23,40]|
+| 1  | 15     | 1   | 25    |  30.5 | 1141.9 | 11.4 | 0.6           | 2.2    | 20.6 | 24.6   | 0.88 | 83.8 | 86.6 | 49.3          | 1.39   | 0  | 31     |
+| 2  | 14.5   | 1   | 25.6  | 29.72 | 1078.5 | 7.8  | 0.3           | 2.59   | 21.6 | 25.8   | 1.43 | 76.6 | 83.4 | 49.25         | 5.3    | 0  | 32.75  |
+| 3  | 15     | 1   | 27.82 |  40   | 52     | 0    | 0             | 0      | 25   | 27.64  | 1.04 | 59.09| 7.45 | 9.36          | 1.8    | 0  | 34.45  |
+| 4  |        |     |       |       |        |      |               |        |      |        |      |      |      |               |        |    |        |
+| 5  | 15     | 1   | 27.09 | 3.85  |  4.18  | 0    | 0             | 0      | 18.18| 25.27  | 9.85 | 2.27 | 0.95 | 20            | 0      |n/a | 27.95  |
+| 6  | 15     | 1   | 27.56 | 5.08  | 224.68 | 2.44 | 0.48          | 0      | 26.96| 27.96  | 162.12|31.52| 0.8  | 2.84          | 0      |n/a | 28.24  |
+
+
+
+
+
 
 
 ### UE is CPE
@@ -1149,6 +1177,8 @@ NAT rule \
    1 4616 |  15   1   22    32M 1393    7   0%  3.98M |  20.8   25   884k   60   91  60%  2.81k   0us   30
    1 4616 |  15   1   22    33M 1383   17   1%  3.49M |  21.4   24   1.0M   85  111  56%  5.45k   0us   28
 ```
+- captured speedtest
+
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/eea38570-165f-4736-88ab-1d8f76ca1600"  width="30%" height="auto">
 
 - real-time spectrum analyzer, at center frequency 3410 MHz
@@ -1224,6 +1254,7 @@ date: 240524, location: home
 | SINR (AT+QCSQ) | 38 | 38 | 
 | RSRQ (AT+QCSQ) | -13 | -11 |
 | Latency (ping) | 60 ms | 32.025 ms | 
+
 note: AT+QCSQ (worst to best): RSRP [-140,-40], SINR [-20,40], RSRQ [-20,-3] 
 
 - **4.2 change alignment of antenna at SDR**
