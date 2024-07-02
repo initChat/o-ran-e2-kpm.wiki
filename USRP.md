@@ -1120,12 +1120,19 @@ NAT rule \
 
 # Result
 <ins> tested scenario </ins>
+**UE is CPE**
 1. speedtest (gNB trace, and UE speedtest)
 2. IPerf to specified server
 3. youtube watching
-4. ping from UE to the Core network (UE = RPI + Quectel)
 
-#### speedtest with UE in low data mode
+**UE is RPI + Quectel**
+4. increase RSRP of the transmitted signal from the SDR to the UE
+5. ping from UE to the Core network (UE = RPI + Quectel)
+6. access web server from UE (UE = RPI + Quectel)
+
+
+### UE is CPE
+#### 1. speedtest with UE in low data mode
 - gNB trace 
 ```
           |--------------------DL---------------------|-------------------UL------------------------------
@@ -1147,7 +1154,7 @@ NAT rule \
 - real-time spectrum analyzer, at center frequency 3410 MHz
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/d53f4437-ef0b-4c78-8787-ecf17ca343ca" width="50%" height="auto">
 
-#### speedtest with normal UE
+#### 2. speedtest with normal UE (not low data mode)
 - gNB trace
 ```
    1 4616 |  15   1   28   635k  120    1   0%      0 |  24.5   28   1.6M   69   27  28%      0   0us   38
@@ -1184,7 +1191,7 @@ Late: 0; Underflow: 1; Overflow: 0;
 ```
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/01d08177-f29b-4edf-882c-54bda6ede55d" width="30%" height="auto">
 
-#### youtube watching (with auto resolution)
+#### 3. youtube watching (with auto resolution)
 ```
           |--------------------DL---------------------|-------------------UL------------------------------
  pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
@@ -1202,11 +1209,37 @@ Late: 0; Underflow: 1; Overflow: 0;
 ```
 <ins> note </ins>
 - although one UE connect, it still can show vary of `rnti` (`4615 -> 4616 -> 461e`)
-- improve `pusch sinr` value with the placement between SDR and UE
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0d51f571-97c3-443d-b62c-864f1b8687ca" width="30%" height="auto">
+ 
+
+### UE is RPI + Quectel
+#### 4. increase RSRP
+date: 240524, location: home
+- **4.1 increase UE received signal power (RSRP) by using more set of antenna**
+
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/87484cb6-ed6b-4435-8fcf-7cd615194dd2" width="30%" height="auto">
+
+| metrics | 1 set of antenna | 2 sets of antenna |
+|---|---|---|
+| RSRP (AT+QCSQ) | -112 | -56 | 
+| SINR (AT+QCSQ) | 38 | 38 | 
+| RSRQ (AT+QCSQ) | -13 | -11 |
+| Latency (ping) | 60 ms | 32.025 ms | 
+note: AT+QCSQ (worst to best): RSRP [-140,-40], SINR [-20,40], RSRQ [-20,-3] 
+
+- **4.2 change alignment of antenna at SDR**
+suggestion: both antennae are horizontal, both antennae are upright
+check result on (DL) cqi, mcs, (UL) pusch, mcs
+```
+          |--------------------DL---------------------|-------------------UL------------------------------
+ pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
+   1 461e |  15   1   28    14k   19    0   0%      0 |  27.1   28   340k   42    2   4%      0   0us   38
+```
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0d51f571-97c3-443d-b62c-864f1b8687ca" width="50%" height="auto">
 
 
-#### ping from UE to the Core network (UE = RPI + Quectel)
+
+
+#### 5. ping from UE to the Core network (UE = RPI + Quectel)
 - gnb trace
 ```
           |--------------------DL---------------------|-------------------UL------------------------------
@@ -1245,6 +1278,52 @@ rtt min/avg/max/mdev = 22.646/36.342/49.141/9.003 ms
 ```
 
 
+### 6. access web server from UE (UE = RPI + Quectel)
+- captured screen indicates that the RPI can access google (web browser) without connecting to the existing Wi-Fi/LAN network
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/53328440-734d-4e54-8ed5-af5f9c1d99e1" width="60%" height="auto">
+
+
+*gnb trace*
+- `bsr (buffer status report (bytes))` - sometimes has buffer, but they can clear it and not cause problems. the `dl_bs (downlink buffer status)` is very good as well
+- `pusch` is very high by changing the direction of antenna alignment of the SDR
+- `%` of package drop is very low
+```
+          |--------------------DL---------------------|-------------------UL------------------------------
+ pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
+   1 4604 |  15   1   28   3.3M  134    0   0%      0 |  27.9   28   126k   25    1   3%      0   0us   28
+   1 4604 |  15   1   28   857k   57    0   0%      0 |  28.0   28    95k   19    0   0%      0   0us   28
+   1 4604 |  15   1   28   324k   43    0   0%      0 |  25.8   28   169k   24    4  14%      0   0us   26
+   1 4604 |  15   1   27   1.7M  134    2   1%      0 |  28.2   28   172k   39    0   0%      0   n/a   28
+   1 4604 |  15   1   28    14M  551    0   0%      0 |  27.4   28   217k   47    0   0%      0   0us   28
+   1 4604 |  15   1   28   6.7M  285    0   0%      0 |  28.7   28   187k   38    0   0%      0   n/a   28
+   1 4604 |  15   1   28   3.2M  149    0   0%      0 |  28.0   28    99k   23    0   0%      0   n/a   28
+   1 4604 |  15   1   28   8.3M  372    0   0%      0 |  28.2   28   229k   47    1   2%      0   n/a   28
+   1 4604 |  15   1   28   5.3M  272    0   0%  2.07k |  28.1   28   242k   51    0   0%      0   0us   28
+   1 4604 |  15   1   28   8.8M  327    1   0%      0 |  28.8   28   131k   31    0   0%      0   0us   29
+   1 4604 |  15   1   28   8.1M  300    0   0%      0 |  28.7   28    80k   22    0   0%    276   0us   29
+
+          |--------------------DL---------------------|-------------------UL------------------------------
+ pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
+   1 4604 |  15   1   28   5.7M  234    1   0%      0 |  28.4   28   160k   33    0   0%      0   0us   28
+   1 4604 |  15   1   28   5.4M  248    0   0%      0 |  29.0   28   133k   35    0   0%      0   n/a   28
+   1 4604 |  15   1   28   6.8M  308    0   0%      0 |  29.0   28   165k   41    0   0%     10   n/a   28
+   1 4604 |  15   1   28   6.3M  275    0   0%      0 |  27.5   28   144k   34    0   0%      0   0us   28
+   1 4604 |  15   1   28   6.3M  297    0   0%      0 |  28.4   28   170k   39    0   0%      0   n/a   28
+   1 4604 |  15   1   28   5.6M  250    0   0%      0 |  28.6   28   119k   29    0   0%      0   n/a   28
+   1 4604 |  15   1   28   7.1M  296    0   0%      0 |  28.0   28   199k   40    0   0%     38   n/a   38
+Late: 0; Underflow: 2; Overflow: 0;
+   1 4604 |  15   1   27   6.6M  296   11   3%  7.43k |  26.0   28   295k   44    4   8%      0   n/a   28
+   1 4604 |  15   1   27   7.1M  309    0   0%      0 |  28.2   28   144k   33    0   0%    142   n/a   28
+   1 4604 |  15   1   27   6.3M  284    0   0%      0 |  27.5   28   156k   37    0   0%      0   0us   28
+   1 4604 |  15   1   28   1.9M   90    0   0%      0 |  26.8   28    52k   12    0   0%      0   0us   28
+Late: 0; Underflow: 1; Overflow: 0;
+
+          |--------------------DL---------------------|-------------------UL------------------------------
+ pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
+   1 4604 |  15   1   28    74k   15    0   0%      0 |  29.4   28    42k    8    0   0%  7.59k   n/a   28
+   1 4604 |  15   1   27   393k   55    1   1%      0 |  27.0   28   257k   24    1   4%      0   n/a   24
+   1 4604 |  15   1   22   809k   36  245  87%      0 |  11.5   27   270k   13    9  40%      0   0us   28
+```
 
 
 other result
