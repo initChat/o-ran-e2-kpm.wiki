@@ -1120,6 +1120,7 @@ NAT rule \
 
 # Result
 <ins> tested scenario </ins>
+
 **UE is CPE**
 1. speedtest (gNB trace, and UE speedtest)
 2. IPerf to specified server
@@ -1142,9 +1143,11 @@ NAT rule \
 | RPI+Quectel | 6 | access web | 5.74 | 0.47 | 25 | |
 
 **table 2** - gnb_trace results of all cases
+from: https://github.com/pchat-imm/oran-trace-metrics
+
 |case| cqi    | ri  | mcs   | brate | ok     | nok  | %             | dl_bs  | pusch| mcs    | brate| ok   | nok  | %             | bsr    | ta | phr    |
 | -- | ------ | --- | ----- | ----- | ------ | ---- | ------------  | ------ | ---- | ------ | ---- | ---- | ---- | ------------- | ------ | -- | ------ |
-| -- | ------ | --- | ----- | Mbps  | #pkg   | #pkg | % Dropped_pkg | Mbytes | dB   | ------ | Mbps | #pkg | #pkg | % Dropped_pkg | kbytes | us | dB     |
+| -- | ------ | --- | ----- | Mbps  | #pkg   | #pkg | % Dropped pkg | Mbytes | dB   | ------ | Mbps | #pkg | #pkg | % Dropped pkg | kbytes | us | dB     |
 |base| [1,15] |     | [1,28]|       |        |      | [0,100]       |        |      | [1,28] |      |      |      | [0,100]       |        |    |[-23,40]|
 | 1  | 15     | 1   | 25    |  30.5 | 1141.9 | 11.4 | 0.6           | 2.2    | 20.6 | 24.6   | 0.88 | 83.8 | 86.6 | 49.3          | 1.39   | 0  | 31     |
 | 2  | 14.5   | 1   | 25.6  | 29.72 | 1078.5 | 7.8  | 0.3           | 2.59   | 21.6 | 25.8   | 1.43 | 76.6 | 83.4 | 49.25         | 5.3    | 0  | 32.75  |
@@ -1152,10 +1155,6 @@ NAT rule \
 | 4  |        |     |       |       |        |      |               |        |      |        |      |      |      |               |        |    |        |
 | 5  | 15     | 1   | 27.09 | 3.85  |  4.18  | 0    | 0             | 0      | 18.18| 25.27  | 9.85 | 2.27 | 0.95 | 20            | 0      |n/a | 27.95  |
 | 6  | 15     | 1   | 27.56 | 5.08  | 224.68 | 2.44 | 0.48          | 0      | 26.96| 27.96  | 162.12|31.52| 0.8  | 2.84          | 0      |n/a | 28.24  |
-
-
-
-
 
 
 
@@ -1177,7 +1176,7 @@ NAT rule \
    1 4616 |  15   1   22    32M 1393    7   0%  3.98M |  20.8   25   884k   60   91  60%  2.81k   0us   30
    1 4616 |  15   1   22    33M 1383   17   1%  3.49M |  21.4   24   1.0M   85  111  56%  5.45k   0us   28
 ```
-- captured speedtest
+- captured speedtest on a mobile phone that connec to the UE (CPE)
 
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/eea38570-165f-4736-88ab-1d8f76ca1600"  width="30%" height="auto">
 
@@ -1219,6 +1218,7 @@ Late: 0; Underflow: 1; Overflow: 0;
    1 4616 |  12   1    0      0    0    0   0%      0 |   n/a   28      0    0    1 100%   300k   0us   23
    1 461e | n/a   1    1   2.2k    4  113  96%     15 |  18.8   16    14k    2    0   0%   171k   0us   38
 ```
+- captured speedtest on a mobile phone that connec to the UE (CPE)
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/01d08177-f29b-4edf-882c-54bda6ede55d" width="30%" height="auto">
 
 #### 3. youtube watching (with auto resolution)
@@ -1245,8 +1245,7 @@ Late: 0; Underflow: 1; Overflow: 0;
 #### 4. increase RSRP
 date: 240524, location: home
 - **4.1 increase UE received signal power (RSRP) by using more set of antenna**
-
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/87484cb6-ed6b-4435-8fcf-7cd615194dd2" width="30%" height="auto">
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/87484cb6-ed6b-4435-8fcf-7cd615194dd2" align="left" width="30%" height="auto">
 
 | metrics | 1 set of antenna | 2 sets of antenna |
 |---|---|---|
@@ -1265,7 +1264,7 @@ check result on (DL) cqi, mcs, (UL) pusch, mcs
  pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
    1 461e |  15   1   28    14k   19    0   0%      0 |  27.1   28   340k   42    2   4%      0   0us   38
 ```
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0d51f571-97c3-443d-b62c-864f1b8687ca" width="50%" height="auto">
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0d51f571-97c3-443d-b62c-864f1b8687ca" width="30%" height="auto">
 
 
 
@@ -1311,7 +1310,7 @@ rtt min/avg/max/mdev = 22.646/36.342/49.141/9.003 ms
 
 ### 6. access web server from UE (UE = RPI + Quectel)
 - captured screen indicates that the RPI can access google (web browser) without connecting to the existing Wi-Fi/LAN network
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/53328440-734d-4e54-8ed5-af5f9c1d99e1" width="60%" height="auto">
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/53328440-734d-4e54-8ed5-af5f9c1d99e1" width="50%" height="auto">
 
 
 *gnb trace*
