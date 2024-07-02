@@ -1104,6 +1104,11 @@ add metric_receieve.py to listen the gnb trace on UDP socket, and save the file 
 ```
 python3 metric_receiver.py > gnb_trace_150524.txt
 ```
+if this warning shows, could be on issue with USB - fix it! (USB not connect to either end properly, wrong port, wrong cable)
+```
+[WARNING] [MULTI_USRP] The total sum of rates (23.040000 MSps on 1 channels) exceeds the maximum capacity of the connection.
+This can cause underruns (U).
+```
 
 ### 5. Start and connect UE to the System
 for ZLTX CPE, go to `192.168.0.1` with `admin/admin`
