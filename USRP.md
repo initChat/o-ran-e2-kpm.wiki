@@ -1309,7 +1309,7 @@ rtt min/avg/max/mdev = 22.646/36.342/49.141/9.003 ms
 
 ### 6. access web server from UE (UE = RPI + Quectel)
 - captured screen indicates that the RPI can access google (web browser) without connecting to the existing Wi-Fi/LAN network
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/53328440-734d-4e54-8ed5-af5f9c1d99e1" align="left" width="40%" height="auto">
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/53328440-734d-4e54-8ed5-af5f9c1d99e1" align="left" width="45%" height="auto">
 
 
 <ins>gnb trace</ins>
@@ -1317,7 +1317,8 @@ rtt min/avg/max/mdev = 22.646/36.342/49.141/9.003 ms
 - `pusch` is very high by changing the direction of antenna alignment of the SDR
 - `%` of package drop is very low
 
-<br />
+<br /><br /><br />
+
 ```
           |--------------------DL---------------------|-------------------UL------------------------------
  pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
