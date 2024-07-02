@@ -1133,7 +1133,7 @@ NAT rule \
 6. access web server from UE (UE = RPI + Quectel)
 
 ### sum result
-**table 1** - summary speed (DL,UL) and latency of all cases 
+**table 1 - summary speed (DL,UL) and latency of all cases** 
 | ue | case |  mode | DL (Mbps) | UL (Mbps) | Latency (ms) | note |
 | ---| ---- | ----- | --------- | --------- | ------------ | ---- |
 | CPE | 1 | ue in low data mode | 5.12 | 0.474 | 58 |  
@@ -1142,7 +1142,7 @@ NAT rule \
 | RPI+Quectel | 5 | ping to core network |  |  | 36.34 | |
 | RPI+Quectel | 6 | access web | 5.74 | 0.47 | 25 | |
 
-**table 2** - gnb_trace results of all cases
+**table 2 - gnb_trace results of all cases**
 
 read more on: https://github.com/pchat-imm/oran-trace-metrics
 
