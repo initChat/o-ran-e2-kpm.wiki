@@ -1177,11 +1177,9 @@ read more on: https://github.com/pchat-imm/oran-trace-metrics
    1 4616 |  15   1   22    32M 1393    7   0%  3.98M |  20.8   25   884k   60   91  60%  2.81k   0us   30
    1 4616 |  15   1   22    33M 1383   17   1%  3.49M |  21.4   24   1.0M   85  111  56%  5.45k   0us   28
 ```
-- captured speedtest on a mobile phone that connec to the UE (CPE)
+- captured speedtest on a mobile phone that connec to the UE (CPE) & real-time spectrum analyzer, at center frequency 3410 MHz
 
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/eea38570-165f-4736-88ab-1d8f76ca1600"  width="30%" height="auto">
-
-- real-time spectrum analyzer, at center frequency 3410 MHz
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/eea38570-165f-4736-88ab-1d8f76ca1600"  align="left" width="30%" height="auto">
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/d53f4437-ef0b-4c78-8787-ecf17ca343ca" width="50%" height="auto">
 
 #### 2. speedtest with normal UE (not low data mode)
@@ -1318,6 +1316,8 @@ rtt min/avg/max/mdev = 22.646/36.342/49.141/9.003 ms
 - `bsr (buffer status report (bytes))` - sometimes has buffer, but they can clear it and not cause problems. the `dl_bs (downlink buffer status)` is very good as well
 - `pusch` is very high by changing the direction of antenna alignment of the SDR
 - `%` of package drop is very low
+
+
 ```
           |--------------------DL---------------------|-------------------UL------------------------------
  pci rnti | cqi  ri  mcs  brate   ok  nok  (%)  dl_bs | pusch  mcs  brate   ok  nok  (%)    bsr    ta  phr
