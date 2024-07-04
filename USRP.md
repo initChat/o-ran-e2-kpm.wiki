@@ -16,7 +16,7 @@
       - [Set up TUN device (not persist after reboot)](#set-up-tun-device-not-persist-after-reboot)
       - [Building Open5GS](#building-open5gs)
       - [Building the WebUI of Open5GS](#building-the-webui-of-open5gs)
-      - [(!important) Adding a route for the UE to be able to connect to internet from open5gs](#important-adding-a-route-for-the-ue-to-be-able-to-connect-to-internet-from-open5gs)
+      - [(! important) Adding a route for the UE to be able to connect to internet from open5gs](#-important-adding-a-route-for-the-ue-to-be-able-to-connect-to-internet-from-open5gs)
     + [2. USRP](#2-usrp)
     + [2.1 UHD driver](#21-uhd-driver)
       - [install UHD](#install-uhd)
@@ -34,13 +34,13 @@
     + [2.2 Add to MongodB database](#22-add-to-mongodb-database)
     + [3. Config Open5GS](#3-config-open5gs)
     + [4. Config gNB](#4-config-gnb)
+    + [5. Config for testing iPerf](#5-config-for-testing-iperf)
 - [Run system](#run-system)
     + [1. Start new network](#1-start-new-network)
     + [2. Connect laptop to the new network](#2-connect-laptop-to-the-new-network)
     + [3. Start open5GS](#3-start-open5gs)
     + [4. Start gNB](#4-start-gnb)
     + [5. Start and connect UE to the System](#5-start-and-connect-ue-to-the-system)
-- [Result](#result)
 
 <!-- tocstop -->
 
