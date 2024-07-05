@@ -43,10 +43,10 @@
 8. access web server from UE (UE = RPI + Quectel)
 
 
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/8e2de4db-4b90-4283-abc5-0721c725f7a0" width="50%" height="auto"> <br>
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/8e2de4db-4b90-4283-abc5-0721c725f7a0" width="60%" height="auto"> <br>
 Figure 1: single UE
 
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/9b5cfaef-6a92-4a64-96a7-2d6c3e430248" width="50%" height="auto"> <br>
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/9b5cfaef-6a92-4a64-96a7-2d6c3e430248" width="60%" height="auto"> <br>
 Figure 2: multi UE
 <br>
 
