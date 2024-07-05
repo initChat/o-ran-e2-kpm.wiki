@@ -42,6 +42,15 @@
 7. ping from UE to the Core network (UE = RPI + Quectel)
 8. access web server from UE (UE = RPI + Quectel)
 
+
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/8e2de4db-4b90-4283-abc5-0721c725f7a0" width="50%" height="auto"> <br>
+Figure 1: single UE
+
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/9b5cfaef-6a92-4a64-96a7-2d6c3e430248" width="50%" height="auto"> <br>
+Figure 2: multi UE
+<br>
+
+
 ### sum result
 **table 1 - summary speed (DL,UL) and latency of all cases** 
 | ue          | #  |  mode               | DL (Mbps) | UL (Mbps) | Latency (ms) | note |
@@ -165,11 +174,9 @@ Late: 0; Underflow: 1; Overflow: 0;
 #### 4. speedtest + iperf
 - captured speedtest and iperf client on a mobile phone that connec to the UE (CPE)
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/8192f3c1-d131-4ab2-af06-4fea4553f068"  align="left" width="30%" height="auto">
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0eeb59cc-7a0c-4602-93ad-54d0a3ef025d"  align="left" width="30%" height="auto">
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0eeb59cc-7a0c-4602-93ad-54d0a3ef025d"  width="30%" height="auto"> <br>
 
 #### 5. 2 CPE
-
-**@1mm - add draw.io diagram**
 - gnb trace
 ```
           |--------------------DL---------------------|-------------------------UL------------------------------
@@ -274,7 +281,7 @@ rtt min/avg/max/mdev = 22.646/36.342/49.141/9.003 ms
 
 ### 8. access web server from UE (UE = RPI + Quectel)
 - captured screen indicates that the RPI can access google (web browser) without connecting to the existing Wi-Fi/LAN network
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/53328440-734d-4e54-8ed5-af5f9c1d99e1" align="left" width="45%" height="auto">
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/53328440-734d-4e54-8ed5-af5f9c1d99e1" align="left" width="45%" height="auto"> <br>
 
 
 <ins>gnb trace</ins>
@@ -282,7 +289,7 @@ rtt min/avg/max/mdev = 22.646/36.342/49.141/9.003 ms
 - `pusch` is very high by changing the direction of antenna alignment of the SDR
 - `%` of package drop is very low
 
-<br /><br /><br />
+<br><br><br><br><br><br><br><br><br>
 
 ```
           |--------------------DL---------------------|-------------------UL------------------------------
