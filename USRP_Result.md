@@ -174,12 +174,11 @@ Late: 0; Underflow: 1; Overflow: 0;
 #### 4. speedtest + iperf
 - captured speedtest and iperf client on a mobile phone that connec to the UE (CPE)
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/8192f3c1-d131-4ab2-af06-4fea4553f068"  align="left" width="30%" height="auto">
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0eeb59cc-7a0c-4602-93ad-54d0a3ef025d"  width="20%" height="auto"> <br>
 
 
 #### 5. 2 CPE
 - when ran with multiple UE, check `RNTI`, which is 4603 and 4604
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0eeb59cc-7a0c-4602-93ad-54d0a3ef025d"  width="30%" height="auto"> <br>
-
 - gnb trace
 ```
           |--------------------DL---------------------|-------------------------UL------------------------------
