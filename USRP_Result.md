@@ -43,24 +43,24 @@
 8. access web server from UE (UE = RPI + Quectel)
 
 
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/8e2de4db-4b90-4283-abc5-0721c725f7a0" width="60%" height="auto"> <br>
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/8e2de4db-4b90-4283-abc5-0721c725f7a0" width="50%" height="auto"> <br>
 Figure 1: single UE
 
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/9b5cfaef-6a92-4a64-96a7-2d6c3e430248" width="60%" height="auto"> <br>
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/9b5cfaef-6a92-4a64-96a7-2d6c3e430248" width="50%" height="auto"> <br>
 Figure 2: multi UE
 <br>
 
 
 ### sum result
 **table 1 - summary speed (DL,UL) and latency of all cases** 
-| ue          | #  |  mode               | DL (Mbps) | UL (Mbps) | Latency (ms) | note |
-| ---         | -- | -----               | --------- | --------- | ------------ | ---- |
-| CPE (ZLTX)  | 1  | ue in low data mode | 5.12      | 0.474     | 58           |  
-| CPE (ZLTX)  | 2  | normal mode         | 41.1      | 3.26      | 53           | 
-| CPE (ZLTX)  | 3  | youtube stream      | -         | -         | -            | | 1hr 10 mins, rnti so vary |
-| CPE (WLink) | 4  | normal w/ mtu 1400  | 28.2      | 4.78      | 885          | too high ping!!! |
-| RPI+Quectel | 7  | ping to core network |  |  | 36.34 | |
-| RPI+Quectel | 8  | access web | 5.74 | 0.47 | 25 | |
+| #  |ue          |  mode                | DL (Mbps) | UL (Mbps) | Latency (ms) | note |
+| ---| --         | -----                | --------- | --------- | ------------ | ---- |
+| 1  |CPE (ZLTX)  | ue in low data mode  | 5.12      | 0.474     | 58           |  
+| 2  |CPE (ZLTX)  | normal mode          | 41.1      | 3.26      | 53           | 
+| 3  |CPE (ZLTX)  | youtube stream       | -         | -         | -            | | 1hr 10 mins, rnti so vary |
+| 4  |CPE (WLink) | normal w/ mtu 1400   | 28.2      | 4.78      | 885          | too high ping!!! |
+| 7  |RPI+Quectel | ping to core network |           |           | 36.34        | |
+| 8  |RPI+Quectel | access web           | 5.74      | 0.47      | 25           | |
 
 
 **table 2 - gnb_trace results of all cases**
@@ -174,11 +174,12 @@ Late: 0; Underflow: 1; Overflow: 0;
 #### 4. speedtest + iperf
 - captured speedtest and iperf client on a mobile phone that connec to the UE (CPE)
 <img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/8192f3c1-d131-4ab2-af06-4fea4553f068"  align="left" width="30%" height="auto">
-<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0eeb59cc-7a0c-4602-93ad-54d0a3ef025d"  width="20%" height="auto"> <br>
 
 
 #### 5. 2 CPE
 - when ran with multiple UE, check `RNTI`, which is 4603 and 4604
+<img src="https://github.com/pchat-imm/o-ran-e2-kpm/assets/40858099/0eeb59cc-7a0c-4602-93ad-54d0a3ef025d"  width="30%" height="auto"> <br>
+
 - gnb trace
 ```
           |--------------------DL---------------------|-------------------------UL------------------------------
