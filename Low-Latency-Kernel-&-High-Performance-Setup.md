@@ -1,11 +1,10 @@
-### Description
-enable host computer with low latency kernel, CPU power and CPU governor to performance mode
-### Tutorial: 
-Mallasen Quintana, S. (2022). Deployment and analysis of a 5G NR radio access network based on Open RAN, using USRPs and OpenAirInterface (Doctoral dissertation, Universitat Politècnica de València).
+# Low Latency Kernel & High Performance Setup 
+**Description**: enable host computer with low latency kernel, CPU power and CPU governor to performance mode <br />
+**Tutorial**: Mallasen Quintana, S. (2022). Deployment and analysis of a 5G NR radio access network based on Open RAN, using USRPs and OpenAirInterface (Doctoral dissertation, Universitat Politècnica de València).
 
 
 ## Host PCs
-### 1. Low latency kernel
+#### 1. Low latency kernel
 - install low latency image
 ```
 sudo apt-get install linux-image-lowlatency linux-headers-lowlatency
@@ -16,7 +15,7 @@ sudo apt-get install linux-image-lowlatency linux-headers-lowlatency
 uname -r
 	5.15.0-118-lowlatency
 ```
-### 2. CPU power management
+#### 2. CPU power management
 - disbale hyper threading as it migh not supported by srsRAN (need to check)
 ```
 ## see that CPE frequency is always at maximum
@@ -43,7 +42,7 @@ blacklist intel_powerclamp
 sudo apt install i7z
 sudo i7z
 ```
-### 3. CPU governor
+#### 3. CPU governor
 - set CPU governor to performance and set the CPU frequency to its highest within borders of its scaling limits
 - following this https://askubuntu.com/questions/1021748/set-cpu-governor-to-performance-in-18-04
 ```
