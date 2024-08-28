@@ -1009,6 +1009,8 @@ wwan0: flags=4305<UP,POINTOPOINT,RUNNING,NOARP,MULTICAST> mtu 1400
 ```
 
 ### 6. Config when gNB and core network are run on different machine
+<img src="https://github.com/user-attachments/assets/1f268197-5306-4848-9deb-bb25e583ccd3" width="auto" height="40%">
+
 - check IP address of gNB's machine and open5GS' machine
 ```
 ip addr show
