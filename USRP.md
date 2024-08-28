@@ -27,6 +27,7 @@
     + [3. srsRAN_Project](#3-srsran_project)
       - [PHY testvectors](#phy-testvectors)
     + [4. SIM card configuration](#4-sim-card-configuration)
+      - [info sim card](#info-sim-card)
 - [Configuration](#configuration)
     + [1. ISIM and SUCI configuration](#1-isim-and-suci-configuration)
     + [2. Add subscriber](#2-add-subscriber)
@@ -35,6 +36,9 @@
     + [3. Config Open5GS](#3-config-open5gs)
     + [4. Config gNB](#4-config-gnb)
     + [5. Config for testing iPerf](#5-config-for-testing-iperf)
+    + [6. Config when gNB and core network are run on different machine](#6-config-when-gnb-and-core-network-are-run-on-different-machine)
+      - [(optional) 6.1 Set static IP address for interface on a machine](#optional-61-set-static-ip-address-for-interface-on-a-machine)
+      - [6.2 Config open5GS's machine and gNB's machine](#62-config-open5gss-machine-and-gnbs-machine)
 - [Run system](#run-system)
     + [1. Start new network](#1-start-new-network)
     + [2. Connect laptop to the new network](#2-connect-laptop-to-the-new-network)
@@ -1013,7 +1017,7 @@ ifconfig -a
 #### (optional) 6.1 Set static IP address for interface on a machine
 - set LAN interface (eno1) of open5gs' machine to a static IP address `192.168.8.2`
 
-**6.1.1. Identify Netplan Configuration File**
+6.1.1. Identify Netplan Configuration File \
 - Find the Netplan Configuration file
 ```
 ls /etc/netplan/
@@ -1023,7 +1027,7 @@ ls /etc/netplan/
 sudo nano /etc/netplan/01-netcfg.yaml
 ```
 
-**6.1.2. Edit Netplan Configuration File**
+6.1.2. Edit Netplan Configuration File \
 `nano` in the file to modify the config 
 - set a static IP to `192.168.8.2` 
 - with netmask `255.255.255.0` 
@@ -1046,12 +1050,12 @@ network:
 - `dhcp4: no`: to disable DHCP and use a static IP
 - `nameservers`: specifies DNS server. `8.8.8.8`, `8.8.4.4` is Google DNS's server
 
-**6.1.3. Apply Netplan change**
+6.1.3. Apply Netplan change \
 apply the change
 ```
 sudo netplan apply
 ```
-**6.1.4. Verify the config**
+6.1.4. Verify the config \
 ```
 ip addr show eno1
 ifconfig eno1
