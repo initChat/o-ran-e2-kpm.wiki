@@ -835,8 +835,16 @@ Type:    IPv4
 3. APN need to match with UE config, or else UE cannot access internet
 4. Type must be `IPv4` only.
 
+#### Troubleshoot
+in case the webui keep spinning clear cache of your web browser
+
 ### 2.2 Add to MongodB database 
 using open5gs-dbtcl
+- install open5gs-dbtcl
+```
+curl https://raw.githubusercontent.com/open5gs/open5gs/main/misc/db/open5gs-dbctl > ./open5gs-dbctl
+```
+- add subscriber
 ```
 ./open5gs-dbctl add 901700000062714 DF8CBC862DB172C13CF09C37D7077009 0357A1719313FE31EA8112131810C98F
 ```
