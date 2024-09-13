@@ -689,6 +689,7 @@ option(USE_PHY_TESTVECTORS   "Enable testvector PHY tests"              ON)
 
 </details>
 
+from: https://github.com/osmocom/pysim \
 Download pySim :
 ```
 git clone https://github.com/osmocom/pysim
@@ -847,6 +848,7 @@ curl https://raw.githubusercontent.com/open5gs/open5gs/main/misc/db/open5gs-dbct
 - add subscriber
 ```
 ./open5gs-dbctl add 901700000062714 DF8CBC862DB172C13CF09C37D7077009 0357A1719313FE31EA8112131810C98F
+./open5gs-dbctl add 901700000062713 96E5235D7BD18E48BEF1B85521383C4E B1C0A05123C419D615B71EC0F8CE13AB
 ```
 if you already add on `localhost:9999` which is open5gs/webui, result will show
 ```
