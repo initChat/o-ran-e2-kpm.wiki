@@ -702,6 +702,17 @@ sudo apt-get install --no-install-recommends \
     python3-pip
 pip3 install -r requirements.txt
 ```
+if cannot pip3 install
+may need to access venv
+```
+python3 -m venv myenv
+source myenv/bin/activate
+pip3 install -r requirements.txt
+```
+when finish deactivate the venv
+```
+deactivate
+```
 enter the pysim directory
 ```
 cd pysim
@@ -735,6 +746,8 @@ cd pysim
 ./pySim-prog.py -p0 -s 8988211000000627136 --mcc=001 --mnc=01 -a 73947583 --imsi=001010000062713 -k 96E5235D7BD18E48BEF1B85521383C4E --opc=B1C0A05123C419D615B71EC0F8CE13AB
 
 ./pySim-prog.py -p0 -s 8988211000000627144 --mcc=901 --mnc=70 -a 76782966 --imsi=901700000062714 -k DF8CBC862DB172C13CF09C37D7077009 --opc=0357A1719313FE31EA8112131810C98F
+
+./pySim-prog.py -p0 -s 8988211000000627151 --mcc=001 --mnc=01 -a 68964860 --imsi=001010000062715 -k E27DB5641388DC88023383DF5B401EDB --opc=8D69C7534358D38261B6C259B80D3E98
 ```
 result of config
 ```
